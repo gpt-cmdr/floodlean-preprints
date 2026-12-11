@@ -127,16 +127,37 @@ class FormattingTests(unittest.TestCase):
 
     def test_states(self):
         build = self.ns["build"]
-        cases = [(run_event("requested"), "checks running"), (run_event(conclusion="failure"), "checks FAILED"),
+        req_action_req = run_event("requested")
+        req_action_req["workflow_run"]["status"] = "action_required"
+        cases = [(run_event("requested"), "checks running"), (req_action_req, "awaiting approval to run checks"),
+                 (run_event(conclusion="failure"), "checks FAILED"),
                  (run_event(conclusion="action_required"), "awaiting approval to run checks")]
         for ev, state in cases:
             self.assertIn("(%s)" % state, build("workflow_run", ev, "o/r", pull=PULL)[0])
 
-    def test_html_is_escaped(self):
+    def test_html_is_escaped_and_title_urls_are_not_linkified(self):
         pull = dict(PULL, title='<script>alert(1)</script> & "x"')
         _, _, body = self.ns["build"]("workflow_run", run_event(), "o/r", pull=pull)
         self.assertNotIn("<script>", body)
         self.assertIn("&lt;script&gt;", body)
+        phish = dict(PULL, title="https://evil.example/phish")
+        _, _, phish_body = self.ns["build"]("workflow_run", run_event(), "o/r", pull=phish)
+        self.assertNotIn('href="https://evil.example/phish"', phish_body)
+        self.assertIn("https://evil.example/phish", phish_body)
+
+    def test_nullable_user_and_owner_fields(self):
+        ev = {"action": "opened", "issue": {"number": 8, "title": "Deleted author", "html_url":
+              "https://github.com/o/r/issues/8", "user": None, "labels": [None, {"name": "report"}]}}
+        subject, text, _ = self.ns["build"]("issues", ev, "o/r")
+        self.assertEqual(subject, "[FloodProofs Issue] #8: Deleted author")
+        self.assertIn("@ghost", text)
+        self.assertIn("report", text)
+        pull = dict(PULL, user=None)
+        _, pr_text, _ = self.ns["build"]("workflow_run", run_event(), "o/r", pull=pull)
+        self.assertIn("@ghost", pr_text)
+        run_null_owner = run_event()
+        run_null_owner["workflow_run"]["head_repository"] = {"owner": None}
+        self.assertEqual(self.ns["find_pull"](run_null_owner, "o/r", get=lambda p: [PULL])["number"], 6)
 
     def test_unknown_pull_request_still_reports(self):
         subject, text, _ = self.ns["build"]("workflow_run", run_event(), "o/r", pull=None)
@@ -163,6 +184,22 @@ class FormattingTests(unittest.TestCase):
         ev = run_event(prs=[{"number": 6}])
         self.assertEqual(self.ns["find_pull"](ev, "o/r", get=lambda p: dict(PULL, path=p))["path"], "/repos/o/r/pulls/6")
 
+    def test_find_pull_50pr_fallback_and_sha_drift(self):
+        # 50-PR fallback finds exact SHA when branch query misses
+        calls = []
+        def fake_fallback(path):
+            calls.append(path)
+            return [] if "head=" in path else [PULL]
+        self.assertEqual(self.ns["find_pull"](run_event(), "o/r", get=fake_fallback)["number"], 6)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("per_page=50", calls[1])
+
+        # Synchronize SHA drift: branch has a unique open PR with a newer SHA
+        drifted = dict(PULL, state="open", head={"sha": "newer999"})
+        def fake_drift(path):
+            return [drifted] if "head=" in path else []
+        self.assertEqual(self.ns["find_pull"](run_event(), "o/r", get=fake_drift)["number"], 6)
+
 
 class ConfigTests(unittest.TestCase):
     def setUp(self):
@@ -172,6 +209,7 @@ class ConfigTests(unittest.TestCase):
         mc = self.ns["missing_config"]
         self.assertIn("NOTIFY_EMAIL", mc({}))
         self.assertIn("RESEND_API_KEY", mc({"NOTIFY_EMAIL": "a@b.example"}))
+        self.assertIn("RESEND_API_KEY", mc({"NOTIFY_EMAIL": "a@b.example", "RESEND_API_KEY": "   "}))
         self.assertIsNone(mc({"NOTIFY_EMAIL": "a@b.example", "RESEND_API_KEY": "x"}))
         self.assertIsNone(mc({"NOTIFY_EMAIL": "a@b.example", "SMTP_HOST": "smtp.example"}))
         self.assertEqual(self.ns["recipients"]({"NOTIFY_EMAIL": " a@b.example, c@d.example ,"}), ["a@b.example", "c@d.example"])
@@ -181,7 +219,69 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(self.ns["main"]({}), 0)
         self.assertTrue(out.call_args[0][0].startswith("::notice"))
 
-    def test_main_sends_and_falls_back(self):
+    def test_direct_transports_and_gh_get(self):
+        import io
+        captured_req = []
+
+        class FakeResp(io.BytesIO):
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+
+        def fake_urlopen(req, timeout=30):
+            captured_req.append((req, timeout))
+            return FakeResp(b'{"ok": true}')
+
+        with mock.patch.object(self.ns["urllib"].request, "urlopen", side_effect=fake_urlopen):
+            with mock.patch.dict(os.environ, {"GH_TOKEN": "tok-1"}):
+                self.assertEqual(self.ns["gh_get"]("/repos/o/r/pulls/6"), {"ok": True})
+            self.assertEqual(captured_req[-1][0].get_header("Authorization"), "Bearer tok-1")
+
+            self.ns["send_resend"]({"RESEND_API_KEY": " rk_test ", "NOTIFY_FROM": " Alerts <a@b.example> "},
+                                   ["to@b.example"], "Subj", "Plain", "<p>Hi</p>")
+            req = captured_req[-1][0]
+            self.assertEqual(req.full_url, "https://api.resend.com/emails")
+            self.assertEqual(req.get_header("Authorization"), "Bearer rk_test")
+            body = json.loads(req.data.decode("utf-8"))
+            self.assertEqual(body["from"], "Alerts <a@b.example>")
+            self.assertEqual(body["to"], ["to@b.example"])
+
+        # SMTP port 587 STARTTLS (inside context manager) and port 465 SSL
+        events = []
+
+        class FakeSMTP:
+            def __init__(self, host, port, **kw):
+                events.append(("init", host, port))
+            def __enter__(self):
+                events.append(("enter",))
+                return self
+            def __exit__(self, *a):
+                events.append(("exit",))
+                return False
+            def starttls(self, context=None):
+                events.append(("starttls",))
+            def login(self, u, p):
+                events.append(("login", u))
+            def send_message(self, msg):
+                events.append(("send", msg["From"], msg["To"], msg["Subject"]))
+
+        with mock.patch.object(self.ns["smtplib"], "SMTP", FakeSMTP), \
+             mock.patch.object(self.ns["smtplib"], "SMTP_SSL", FakeSMTP):
+            self.ns["send_smtp"]({"SMTP_HOST": " smtp.example ", "SMTP_PORT": " 587 ",
+                                  "SMTP_USERNAME": " user@example ", "SMTP_PASSWORD": "pw"},
+                                 ["to@example"], "S1", "T1", "<p>H1</p>")
+            self.assertLess(events.index(("enter",)), events.index(("starttls",)))
+            self.assertIn(("login", "user@example"), events)
+            self.assertIn(("send", "user@example", "to@example", "S1"), events)
+            events.clear()
+            self.ns["send_smtp"]({"SMTP_HOST": "smtp.example", "SMTP_PORT": "465",
+                                  "SMTP_USERNAME": "user@example", "SMTP_PASSWORD": "pw"},
+                                 ["to@example"], "S2", "T2", "<p>H2</p>")
+            self.assertNotIn(("starttls",), events)
+            self.assertIn(("send", "user@example", "to@example", "S2"), events)
+
+    def test_main_sends_and_falls_back_with_smtp_code(self):
         tmp = tempfile.mkdtemp(prefix="floodlean-test-")
         path = os.path.join(tmp, "event.json")
         ev = {"action": "opened", "issue": {"number": 7, "title": "t", "user": {"login": "u"}}}
@@ -193,15 +293,20 @@ class ConfigTests(unittest.TestCase):
 
         def boom(*a):
             raise OSError("down")
+
+        def smtp_boom(*a):
+            raise self.ns["smtplib"].SMTPResponseException(535, b"auth failed")
+
         self.ns["send_resend"] = boom
         self.ns["send_smtp"] = lambda e, to, s, t, h: sent.append((to, s))
         with mock.patch("builtins.print"):
             self.assertEqual(self.ns["main"](env), 0)
         self.assertEqual(sent, [(["a@b.example"], "[FloodProofs Issue] #7: t")])
-        self.ns["send_smtp"] = boom
+        self.ns["send_smtp"] = smtp_boom
         with mock.patch("builtins.print") as out:
             self.assertEqual(self.ns["main"](env), 1)
         self.assertIn("::error", out.call_args[0][0])
+        self.assertIn("535", out.call_args[0][0])
         os.remove(path)
         os.rmdir(tmp)
 

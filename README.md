@@ -1,7 +1,7 @@
 # FloodLean Preprints
 
 **Post AI-assisted work about floods: papers, Lean proofs, benchmarks, open-source software, and ideas that failed.**
-Read it at [floodproofs.com](https://floodproofs.com/). Proof packs that pass the full clean-room gate live in [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs).
+Read it at [floodlean.com](https://floodlean.com/). Proof packs that pass the full clean-room gate live in [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs).
 
 ## Submit
 

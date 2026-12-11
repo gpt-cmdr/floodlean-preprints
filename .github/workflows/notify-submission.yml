@@ -97,27 +97,37 @@ jobs:
               """The pull request behind a workflow_run. Fork runs carry an empty pull_requests list."""
               run = event["workflow_run"]
               listed = run.get("pull_requests") or []
-              number = listed[0].get("number") if listed else None
+              number = (listed[0] or {}).get("number") if listed else None
               if number:
                   return get("/repos/%s/pulls/%d" % (repo, int(number)))
-              head = (run.get("head_repository") or {}).get("owner", {}).get("login")
+              head = ((run.get("head_repository") or {}).get("owner") or {}).get("login")
               branch = run.get("head_branch")
+              branch_prs = []
               if head and branch:
                   q = urllib.parse.urlencode({"state": "all", "head": "%s:%s" % (head, branch), "per_page": 20})
-                  for pr in get("/repos/%s/pulls?%s" % (repo, q)):
-                      if pr.get("head", {}).get("sha") == run.get("head_sha"):
+                  branch_prs = get("/repos/%s/pulls?%s" % (repo, q)) or []
+                  for pr in branch_prs:
+                      if (pr.get("head") or {}).get("sha") == run.get("head_sha"):
                           return pr
-              for pr in get("/repos/%s/pulls?state=all&sort=updated&direction=desc&per_page=50" % repo):
-                  if pr.get("head", {}).get("sha") == run.get("head_sha"):
+              for pr in get("/repos/%s/pulls?state=all&sort=updated&direction=desc&per_page=50" % repo) or []:
+                  if (pr.get("head") or {}).get("sha") == run.get("head_sha"):
                       return pr
+              open_branch_prs = [pr for pr in branch_prs if pr.get("state") == "open"]
+              if len(open_branch_prs) == 1:
+                  return open_branch_prs[0]
               return None
 
 
           def pr_state(event):
               run = event["workflow_run"]
+              if run.get("status") == "action_required":
+                  return STATES["action_required"]
               if event.get("action") == "requested" or run.get("status") != "completed":
                   return "checks running"
               return STATES.get(run.get("conclusion") or "", "checks " + one_line(run.get("conclusion") or "unknown", 40))
+
+
+          LINK_KEYS = {"Issue", "Triage", "Pull request", "Pull requests", "Checks run", "Review files", "Screening guide"}
 
 
           def build(event_name, event, repo, server="https://github.com", pull=None):
@@ -133,8 +143,8 @@ jobs:
                   rows = [
                       ("Issue", item.get("html_url") or "%s/issues/%d" % (base, number)),
                       ("Title", title),
-                      ("Author", "@" + one_line(item.get("user", {}).get("login"), 60)),
-                      ("Labels", ", ".join(one_line(l.get("name"), 60) for l in item.get("labels") or []) or "none"),
+                      ("Author", "@" + one_line((item.get("user") or {}).get("login") or "ghost", 60)),
+                      ("Labels", ", ".join(one_line((l or {}).get("name"), 60) for l in item.get("labels") or [] if (l or {}).get("name")) or "none"),
                       ("Triage", "%s/issues?q=is%%3Aissue+is%%3Aopen" % base),
                   ]
               else:
@@ -151,7 +161,7 @@ jobs:
                       rows = [
                           ("Pull request", url),
                           ("Title", title),
-                          ("Author", "@" + one_line(pull.get("user", {}).get("login"), 60)),
+                          ("Author", "@" + one_line((pull.get("user") or {}).get("login") or "ghost", 60)),
                           ("Checks", state),
                           ("Checks run", run.get("html_url") or ""),
                           ("Review files", url + "/files"),
@@ -162,7 +172,7 @@ jobs:
               cells = []
               for k, v in rows:
                   v_html = html.escape(v)
-                  if v.startswith("https://"):
+                  if k in LINK_KEYS and v.startswith("https://"):
                       v_html = '<a href="%s">%s</a>' % (html.escape(v, quote=True), v_html)
                   cells.append("<tr><th align=\"left\" style=\"padding:2px 12px 2px 0\">%s</th><td>%s</td></tr>" % (html.escape(k), v_html))
               body = ("<html><body style=\"font-family:sans-serif\"><p><strong>%s</strong></p><table>%s</table>"
@@ -179,37 +189,43 @@ jobs:
               """A notice for the maintainer when mail is not set up yet, else None."""
               if not recipients(env):
                   return "Email alerts are off: add the repository secret NOTIFY_EMAIL, plus RESEND_API_KEY or SMTP_HOST/SMTP_USERNAME/SMTP_PASSWORD."
-              if not env.get("RESEND_API_KEY") and not env.get("SMTP_HOST"):
+              if not (env.get("RESEND_API_KEY") or "").strip() and not (env.get("SMTP_HOST") or "").strip():
                   return "Email alerts are off: NOTIFY_EMAIL is set; add the secret RESEND_API_KEY (Resend) or SMTP_HOST, SMTP_PORT, SMTP_USERNAME and SMTP_PASSWORD (SMTP)."
               return None
 
 
           def send_resend(env, to, subject, text, body):
-              payload = json.dumps({"from": env.get("NOTIFY_FROM") or "onboarding@resend.dev", "to": to,
+              sender = (env.get("NOTIFY_FROM") or "").strip() or "onboarding@resend.dev"
+              api_key = (env.get("RESEND_API_KEY") or "").strip()
+              payload = json.dumps({"from": sender, "to": to,
                                     "subject": subject, "text": text, "html": body}).encode()
               req = urllib.request.Request("https://api.resend.com/emails", data=payload, method="POST", headers={
-                  "Authorization": "Bearer " + env["RESEND_API_KEY"], "Content-Type": "application/json", "User-Agent": UA})
+                  "Authorization": "Bearer " + api_key, "Content-Type": "application/json", "User-Agent": UA})
               with urllib.request.urlopen(req, timeout=30) as resp:
                   resp.read()
 
 
           def send_smtp(env, to, subject, text, body):
+              host = (env.get("SMTP_HOST") or "").strip()
+              username = (env.get("SMTP_USERNAME") or "").strip()
+              sender = (env.get("NOTIFY_FROM") or "").strip() or username or "notify@localhost"
               msg = EmailMessage()
               msg["Subject"] = subject
-              msg["From"] = env.get("NOTIFY_FROM") or env.get("SMTP_USERNAME") or "notify@localhost"
+              msg["From"] = sender
               msg["To"] = ", ".join(to)
               msg.set_content(text)
               msg.add_alternative(body, subtype="html")
-              port = int(env.get("SMTP_PORT") or 587)
+              port = int((env.get("SMTP_PORT") or "").strip() or 587)
               ctx = ssl.create_default_context()
               if port == 465:
-                  server = smtplib.SMTP_SSL(env["SMTP_HOST"], port, context=ctx, timeout=30)
+                  server = smtplib.SMTP_SSL(host, port, context=ctx, timeout=30)
               else:
-                  server = smtplib.SMTP(env["SMTP_HOST"], port, timeout=30)
-                  server.starttls(context=ctx)
+                  server = smtplib.SMTP(host, port, timeout=30)
               with server:
-                  if env.get("SMTP_USERNAME"):
-                      server.login(env["SMTP_USERNAME"], env.get("SMTP_PASSWORD") or "")
+                  if port != 465:
+                      server.starttls(context=ctx)
+                  if username:
+                      server.login(username, env.get("SMTP_PASSWORD") or "")
                   server.send_message(msg)
 
 
@@ -232,8 +248,8 @@ jobs:
                   print("Nothing to report.")
                   return 0
               to, errors = recipients(env), []
-              for label, fn, ready in (("Resend", send_resend, env.get("RESEND_API_KEY")),
-                                       ("SMTP", send_smtp, env.get("SMTP_HOST"))):
+              for label, fn, ready in (("Resend", send_resend, (env.get("RESEND_API_KEY") or "").strip()),
+                                       ("SMTP", send_smtp, (env.get("SMTP_HOST") or "").strip())):
                   if not ready:
                       continue
                   try:
@@ -241,7 +257,7 @@ jobs:
                       print("Sent via %s: %s" % (label, built[0]))
                       return 0
                   except Exception as exc:
-                      code = getattr(exc, "code", "")
+                      code = getattr(exc, "smtp_code", "") or getattr(exc, "code", "")
                       errors.append("%s failed (%s %s)" % (label, type(exc).__name__, code))
               print("::error title=notify-submission::" + "; ".join(errors))
               return 1
