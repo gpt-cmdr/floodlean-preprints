@@ -37,7 +37,7 @@ FULL = {
         "test_command": "cargo test",
         "llm_assistance": {"used": True, "parts": ["code", "docs", "tests"], "tools_used": ["Claude", "Codex"],
                            "statement": "Every change was reviewed and the test suite run by a person."},
-        "companion_proof_pack": "https://github.com/gpt-cmdr/floodlean/tree/main/domains",
+        "companion_proof_pack": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains",
         "parity_benchmark": "https://github.com/example-org/flood-router/blob/v0.3.1/bench/README.md",
         "experimental_or_regulatory_scope": "Experimental research code. It has no regulatory approval and no P.E. seal.",
         "third_party": [{"name": "serde", "license": "MIT OR Apache-2.0", "url": "https://github.com/serde-rs/serde"}],

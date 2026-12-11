@@ -66,7 +66,7 @@ Automatic checks must pass on the exact commit. Then two reviewers from differen
 | **No Lean yet** | No proof supplied |
 | **Lean supplied** | Files attached; our replay has not passed |
 | **Lean compiles** | Compiles in our sandbox, no `sorry`, standard axioms only. We have not confirmed that the statement matches the engineering claim. |
-| **KERNEL-VERIFIED (EXACT ARITHMETIC)** | Passed the full clean-room gate as a proof pack in [`gpt-cmdr/floodlean`](https://github.com/gpt-cmdr/floodlean) |
+| **KERNEL-VERIFIED (EXACT ARITHMETIC)** | Passed the full clean-room gate as a proof pack in [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) |
 
 ## Appeals, reports and replies
 
