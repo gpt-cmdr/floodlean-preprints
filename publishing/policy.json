@@ -7,7 +7,12 @@
     "model_families_required": 2,
     "tie_break_family": true,
     "decision_required": "POST",
-    "blockers_allowed": 0
+    "blockers_allowed": 0,
+    "tie_break": {
+      "on_disagreement": "revision",
+      "on_appeal": "third_model_family_if_available_else_human_editor",
+      "note": "When the author's declared builder is from a major AI model family and two independent screeners disagree (POST vs FIX), default to an Option A revision round. An appealed disputed blocker goes to a third independent model family if available, else the human editor. A further appeal is decided by a human."
+    }
   },
   "answer_within_hours": 24,
   "limits": {
@@ -30,5 +35,18 @@
     "decide an appeal",
     "withdraw another person's post",
     "change this file"
-  ]
+  ],
+  "revision": {
+    "default": "option_a",
+    "when": "any reviewer returns FIX",
+    "deadlock_free": true,
+    "what": "one low-friction revision round with a concrete, agent-actionable checklist built from each blocker's fix",
+    "rescreen": "fresh screening of the new commit on the same pull request"
+  },
+  "screening_records": {
+    "path": "papers/<slug>/screening/<round>-<family>.json",
+    "schema": "publishing/schemas/screening.schema.json",
+    "schema_id": "floodlean-screening/1",
+    "validator": "tools/validate_screening.py"
+  }
 }

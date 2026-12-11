@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "FloodLean submission details",
+  "title": "FloodProofs submission details",
   "description": "Every field is optional. Leave out what you do not know. Never invent a value.",
   "type": "object",
   "properties": {

@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Submit work
-    url: https://github.com/gpt-cmdr/floodlean-preprints#submit
-    about: Your coding agent prepares and opens a submission. There is no upload form.
+    url: https://github.com/gpt-cmdr/floodproofs-preprints#submit
+    about: Your coding agent prepares and opens a submission. Open-source software can also be sent with the form below.
   - name: Private data or a security problem
-    url: https://github.com/gpt-cmdr/floodlean-preprints/security/advisories/new
+    url: https://github.com/gpt-cmdr/floodproofs-preprints/security/advisories/new
     about: Report it privately. Do not open a public issue.

@@ -29,7 +29,7 @@ To fix or update a submission, edit the folder and run `open --yes` again. It up
 
 - **Never run anything from a submission** outside a sandbox with no network and no credentials. Compiling a Lean file runs code.
 - Screen with [`prompts/screening-v1.md`](prompts/screening-v1.md) and [`SCREENING.md`](SCREENING.md). Use a fresh session for each review, from a different model family than the one that built the work when that is known.
-- Save every review word for word in `papers/<name>/screening/`, including the ones that failed.
+- Save every review word for word as `papers/<name>/screening/<round>-<family>.json`, including the ones that failed, and check it with `python -I -B tools/validate_screening.py`.
 - While `auto_post` in [`publishing/policy.json`](publishing/policy.json) is `false`, agents do not merge submissions. A human does.
 - Agents never mint DOIs, grant the "Reviewed" label, withdraw someone else's post, or change `publishing/policy.json`.
 - Do not try to identify an anonymous author, and never put a guess in a record.
