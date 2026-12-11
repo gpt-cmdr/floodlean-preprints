@@ -64,13 +64,17 @@ LLM_PARTS = {"code", "docs", "tests", "design", "data", "review", "other"}
 REF_RE = re.compile(r"[0-9a-f]{7,40}$|[A-Za-z0-9][A-Za-z0-9._/+-]{0,99}$")
 HOST_RE = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$")
 PRIVATE_HOST_RE = re.compile(
-    r"(?:^|\.)(?:localhost|local|lan|internal|intranet|corp|home|private|localdomain|arpa|test|invalid|example)$")
+    r"(?:^|\.)(?:localhost|local|lan|internal|intranet|corp|home|private|localdomain|arpa|test|invalid|example|nip\.io|sslip\.io|ts\.net)$")
 LOCAL_PATH_RE = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\|/|~|\.{1,2}[\\/]|file:)", re.I)
+CREDENTIAL_PARAM_RE = re.compile(
+    r"[?&#](?:token|access_token|private_token|auth_token|api_key|apikey|client_secret|password|passwd|secret|key|sig|signature|auth|x-amz-signature|x-amz-security-token|x-amz-credential)=",
+    re.I)
+CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 REGULATORY_RE = re.compile(
     r"\b(?:FEMA|USACE|Corps of Engineers|NOAA|USGS|EPA|regulator[sy]?)\b[^.\n]{0,60}"
     r"\b(?:approv|endors|certif|accept|sanction)\w*"
     r"|\b(?:approv|endors|certif|accept|sanction)\w*\b[^.\n]{0,40}\b(?:by|from)\s+(?:FEMA|USACE|the Corps|NOAA|USGS|EPA|regulators?)\b"
-    r"|\bP\.\s?E\.?\s+(?:seal|stamp|certif)\w*|\b(?:sealed|stamped)\s+by\s+an?\s+(?:P\.\s?E\.|professional engineer)",
+    r"|\bP\.?\s?E\.?\s+(?:seal|stamp|certif)\w*|\b(?:sealed|stamped)\s+by\s+an?\s+(?:P\.?\s?E\.?|professional engineer)",
     re.I)
 SENTENCE_END_RE = re.compile(r"[.!?]\s+(?=[A-Z])|\n")
 NEGATED_RE = re.compile(r"\b(?:not|no|never|nor|without|neither|isn't|aren't|doesn't)\b", re.I)
@@ -415,11 +419,33 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
     if meta.get("credit") not in ("named", "handle") and any(a.get("name") or a.get("orcid") or a.get("github") for a in authors):
         rep.block("anonymity", where, "Author details are present, but credit is anonymous or blank.",
                   fix='Set "credit" to "named" or "handle", or remove the authors.')
+    def check_meta_link(label: str, value) -> None:
+        if not isinstance(value, str) or not value.strip():
+            return
+        v = value.strip()
+        if "://" not in v and not LOCAL_PATH_RE.match(v) and not re.match(r"[\w.-]+@[\w.-]+:", v):
+            return
+        problem = link_problem(v)
+        if problem:
+            kind, why = problem
+            rep.block("private-data" if kind == "private" else "software-link", where,
+                      "%s cannot be shown: %s." % (label, why),
+                      fix="Use a public https:// address with no credentials or private host.")
+
+    for i, a in enumerate(authors, 1):
+        check_meta_link("authors[%d].consent" % i, a.get("consent"))
+
     if meta.get("credit") == "named" and len(authors) > 1:
         for a in authors:
             if not a.get("consent"):
                 rep.note("co-author-consent", where, "No record that %s agreed to be named." % str(a.get("name") or "a listed author")[:80],
                          fix="Add a link to their agreement, or leave them out.")
+
+    engines = meta.get("engines")
+    if isinstance(engines, list):
+        for i, eng in enumerate(engines, 1):
+            if isinstance(eng, dict):
+                check_meta_link("engines[%d].maintainer_contact" % i, eng.get("maintainer_contact"))
 
     claims = meta.get("claims")
     if isinstance(claims, list) and claims:
@@ -439,6 +465,7 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
             evidence = claim.get("evidence") or []
             for path in evidence if isinstance(evidence, list) else [evidence]:
                 path = str(path)
+                check_meta_link("%s.evidence" % cid, path)
                 if not path.startswith("https://") and path.split("#")[0] not in texts and path.split("#")[0] not in pngs:
                     rep.note("evidence-missing", where, "%s cites %s, which is not in the folder." % (cid, path[:80]),
                              fix="Add the file or remove the reference. Never recreate a lost log.")
@@ -458,6 +485,8 @@ def link_problem(value: str) -> tuple[str, str] | None:
     v = value.strip()
     if not v:
         return None
+    if CONTROL_CHAR_RE.search(v):
+        return "private", "it contains control characters"
     if LOCAL_PATH_RE.match(v):
         return "private", "it is a path on someone's computer or network, not a public address"
     m = re.match(r"([A-Za-z][A-Za-z0-9+.-]*)://([^/?#]*)", v)
@@ -470,12 +499,20 @@ def link_problem(value: str) -> tuple[str, str] | None:
         return "private", "it carries a user name or access token"
     if scheme != "https":
         return "format", "it uses %s://; only https:// links are shown" % scheme[:10]
-    host = authority.rsplit(":", 1)[0].lower()
-    if authority.startswith("[") or re.fullmatch(r"[0-9.]*", host):
+    if authority.startswith("["):
+        return "private", "it points at a numeric address, not a public host name"
+    if ":" in authority:
+        host_part, port_part = authority.rsplit(":", 1)
+        if not port_part.isdigit() or not (1 <= int(port_part) <= 65535):
+            return "private", "it carries an invalid port or hidden credential"
+        host = host_part.lower()
+    else:
+        host = authority.lower()
+    if re.fullmatch(r"[0-9.]*", host):
         return "private", "it points at a numeric address, not a public host name"
     if not HOST_RE.match(host) or PRIVATE_HOST_RE.search(host):
         return "private", "it points at a private or internal host"
-    if re.search(r"[?&](?:token|access_token|private_token|key|sig|signature|auth)=", v, re.I):
+    if CREDENTIAL_PARAM_RE.search(v):
         return "private", "it carries an access token"
     if re.search(r"\s", v):
         return "format", "it contains spaces"
@@ -486,7 +523,8 @@ def software_repository(meta: dict) -> str:
     """The public repository address of a software submission, or "" when there is none that can be shown."""
     sw = meta.get("software") if isinstance(meta.get("software"), dict) else {}
     url = sw.get("repository_url")
-    return url.strip() if meta.get("type") == "software" and isinstance(url, str) and url.strip() and not link_problem(url) else ""
+    kind = meta.get("type")
+    return url.strip() if kind in ("software", "", None) and isinstance(url, str) and url.strip() and not link_problem(url) else ""
 
 
 def check_software(meta: dict, manuscript: str, rep: Report) -> None:
@@ -520,6 +558,8 @@ def check_software(meta: dict, manuscript: str, rep: Report) -> None:
             rep.block("private-data" if kind == "private" else "software-link", where,
                       "%s cannot be shown: %s." % (key, why),
                       fix="Use the project's public https:// address, for example on GitHub, GitLab or Codeberg.")
+        elif re.search(r"://[^/?#]*\bxn--", value, re.I):
+            rep.note("punycode-host", where, "%s uses an internationalised (Punycode) host name; screeners will check it." % key)
 
     url = text("repository_url", "Readers and screeners need the public https:// address of the repository."
                if meta.get("type") == "software" else "")
@@ -554,7 +594,7 @@ def check_software(meta: dict, manuscript: str, rep: Report) -> None:
             tools = llm.get("tools_used")
             if tools is not None and (not isinstance(tools, list) or not all(isinstance(t, str) for t in tools)):
                 rep.note("malformed", where, "software.llm_assistance.tools_used should be a list of names; ignored.")
-            if llm.get("used") not in (None, True, False):
+            if llm.get("used") is not None and not isinstance(llm.get("used"), bool):
                 rep.note("malformed", where, "software.llm_assistance.used should be true or false; ignored.")
 
     third = sw.get("third_party")
@@ -569,10 +609,12 @@ def check_software(meta: dict, manuscript: str, rep: Report) -> None:
                 if not item.get("license"):
                     rep.note("not-provided", where, "software.third_party item %d (%s): licence not stated."
                              % (i, str(item.get("name") or "unnamed")[:60]))
+                if "url" in item and item["url"] not in (None, "") and not isinstance(item["url"], str):
+                    rep.note("malformed", where, "software.third_party[%d].url must be a link; ignored." % i)
                 link("software.third_party[%d].url" % i, item.get("url"))
 
-    scope = " ".join(str(v) for v in (sw.get("experimental_or_regulatory_scope"), meta.get("abstract"),
-                                      meta.get("plain_summary"), manuscript) if isinstance(v, str))
+    scope = "\n".join(str(v) for v in (sw.get("experimental_or_regulatory_scope"), meta.get("abstract"),
+                                       meta.get("plain_summary"), manuscript) if isinstance(v, str))
     for m in REGULATORY_RE.finditer(scope):
         ends = [b.end() for b in SENTENCE_END_RE.finditer(scope, 0, m.start())]
         if NEGATED_RE.search(scope[ends[-1] if ends else 0:m.end()]):

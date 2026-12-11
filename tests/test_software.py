@@ -282,6 +282,58 @@ class SubmitTool(Base):
         self.assertNotIn("someone", body)
         self.assertIn("**Repository:** Not provided", body)
 
+    def test_audit44_link_hardening_and_metadata_urls(self):
+        # M1: non-numeric port, extended credential query/fragment params, control characters
+        bad_urls = [
+            "https://github.com:notaport/org/repo",
+            "https://github.com:99999/org/repo",
+            "https://github.com/org/repo?api_key=abc123",
+            "https://github.com/org/repo?apikey=abc123",
+            "https://github.com/org/repo?auth_token=abc123",
+            "https://github.com/org/repo?client_secret=abc123",
+            "https://github.com/org/repo?password=abc123",
+            "https://github.com/org/repo?X-Amz-Signature=abc123",
+            "https://github.com/org/repo#access_token=abc123",
+            "https://github.com/org/repo\x1b[31m",
+            "https://127.0.0.1.nip.io/org/repo",
+            "https://box.tailnet.ts.net/org/repo",
+        ]
+        for bad in bad_urls:
+            self.assertIn("private-data", self.rules({"metadata.json": {"type": "software", "software": {"repository_url": bad}}}), bad)
+            body = submit.pr_body({"type": "software", "software": {"repository_url": bad}}, cs.Report("x"))
+            self.assertIn("**Repository:** Not provided", body, bad)
+        # Valid numeric port stays allowed
+        self.assertEqual(self.rules({"metadata.json": {"type": "software", "software": {"repository_url": "https://github.com:443/org/repo"}}}), set())
+        # M2: non-software metadata URL fields block private/credential links
+        for field_meta in (
+            {"type": "preprint", "claims": [{"id": "C1", "evidence": ["https://[::1]/secret"], "does_not_show": "x"}]},
+            {"type": "preprint", "engines": [{"name": "E", "maintainer_contact": "https://" + "gitlab.internal/team"}]},
+            {"type": "preprint", "credit": "named", "authors": [{"name": "A", "consent": "https://github.com/org/repo?private_token=xyz"}]},
+        ):
+            self.assertIn("private-data", self.rules({"metadata.json": field_meta, "manuscript.md": GOOD}), field_meta)
+        # m1: omitted type with bare software.repository_url is accepted
+        self.assertEqual(self.rules({"metadata.json": {"software": {"repository_url": REPO_URL}}}), set())
+        # m2: punycode note
+        rep_puny = cs.check_folder(self.folder({"metadata.json": {"type": "software", "software": {"repository_url": "https://xn--bcher-kva.example.org/repo"}}}))
+        self.assertFalse(rep_puny.blocked)
+        self.assertIn("punycode-host", {f["rule"] for f in rep_puny.findings})
+        # m3: integer 1 for bool used and non-string third_party.url emit malformed notes
+        rep_m3 = cs.check_folder(self.folder({"metadata.json": {"type": "software", "software": {
+            "repository_url": REPO_URL,
+            "llm_assistance": {"used": 1},
+            "third_party": [{"name": "dep", "license": "MIT", "url": 123}],
+        }}}))
+        malformed = [f["message"] for f in rep_m3.findings if f["rule"] == "malformed"]
+        self.assertTrue(any("used" in m for m in malformed), malformed)
+        self.assertTrue(any("third_party[1].url" in m for m in malformed), malformed)
+        # m4: dotless PE seal and newline field separation
+        rep_m4 = cs.check_folder(self.folder({"metadata.json": {
+            "type": "software",
+            "abstract": "Carries a PE seal for floodplain studies.",
+            "software": {"repository_url": REPO_URL, "experimental_or_regulatory_scope": "Not approved for anything"},
+        }}))
+        self.assertIn("regulatory-claim", {f["rule"] for f in rep_m4.findings})
+
 
 class Documents(unittest.TestCase):
     def read(self, *parts):
