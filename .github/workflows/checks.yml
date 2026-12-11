@@ -28,6 +28,7 @@ jobs:
       lean: ${{ steps.pick.outputs.lean }}
       mathlib: ${{ steps.pick.outputs.mathlib }}
       refs: ${{ steps.pick.outputs.refs }}
+      tools: ${{ steps.pick.outputs.tools }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,7 +74,8 @@ jobs:
                         for s in lean for f in pathlib.Path("papers", s, "lean").rglob("*.lean"))
           refs = [s for s in slugs if pathlib.Path("papers", s, "references.bib").is_file()]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-              fh.write("lean=%s\nmathlib=%s\nrefs=%s\n" % (json.dumps(lean), str(mathlib).lower(), json.dumps(refs)))
+              fh.write("lean=%s\nmathlib=%s\nrefs=%s\ntools=%s\n" % (
+                  json.dumps(lean), str(mathlib).lower(), json.dumps(refs), str(not slugs).lower()))
           PY
 
       - name: Test the tools
@@ -121,9 +123,6 @@ jobs:
       fail-fast: false
       matrix:
         slug: ${{ fromJson(needs.submission-checks.outputs.lean) }}
-    env:
-      LEAN_VERSION: 4.36.0
-      LEAN_SHA256: 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -136,19 +135,7 @@ jobs:
         run: git worktree add --detach "$RUNNER_TEMP/trusted" "$BASE_SHA"
 
       - name: Install bubblewrap and the pinned Lean toolchain
-        run: |
-          set -euo pipefail
-          test "$(cat "$RUNNER_TEMP/trusted/lean/lean-toolchain")" = "leanprover/lean4:v$LEAN_VERSION"
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends bubblewrap zstd
-          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap >/dev/null
-          sudo apparmor_parser -r /etc/apparmor.d/bwrap
-          cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 -o lean.tar.zst "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
-          echo "$LEAN_SHA256  lean.tar.zst" | sha256sum -c -
-          tar --zstd -xf lean.tar.zst && rm lean.tar.zst
-          echo "LEAN_HOME=$RUNNER_TEMP/lean-$LEAN_VERSION-linux" >> "$GITHUB_ENV"
-          echo "$RUNNER_TEMP/lean-$LEAN_VERSION-linux/bin" >> "$GITHUB_PATH"
+        run: bash "$RUNNER_TEMP/trusted/tools/ci_install_lean.sh" "$RUNNER_TEMP/trusted"
 
       - name: Get Mathlib
         if: needs.submission-checks.outputs.mathlib == 'true'
@@ -167,3 +154,35 @@ jobs:
         with:
           name: lean-report-${{ matrix.slug }}
           path: ${{ runner.temp }}/lean-report.json
+
+  # The replay tool must give the right label on proofs we already know, inside the same sandbox.
+  lean-selftest:
+    needs: submission-checks
+    if: needs.submission-checks.outputs.tools == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install bubblewrap and the pinned Lean toolchain
+        run: bash tools/ci_install_lean.sh "$GITHUB_WORKSPACE"
+      - name: Get Mathlib
+        working-directory: lean
+        run: lake exe cache get
+      - name: Good proofs compile
+        run: |
+          python3 -I -B tools/lean_check.py templates/lean-proof --sandbox --expect compiles
+          python3 -I -B tools/lean_check.py tests/fixtures/weir --sandbox --expect compiles
+      - name: An unfinished proof does not
+        run: |
+          mkdir -p "$RUNNER_TEMP/bad/lean"
+          echo 'theorem t : 1 = 2 := by sorry' > "$RUNNER_TEMP/bad/lean/A.lean"
+          python3 -I -B tools/lean_check.py "$RUNNER_TEMP/bad" --sandbox --expect supplied
+      - name: A proof cannot reach the network or write outside the sandbox
+        run: |
+          cp -r tests/fixtures/probe "$RUNNER_TEMP/probe"
+          python3 -I -B tools/lean_check.py "$RUNNER_TEMP/probe" --sandbox --expect compiles
+          test ! -e "$RUNNER_TEMP/probe/lean/escaped.txt"
+      - name: The same probe does fail without the sandbox
+        run: python3 -I -B tools/lean_check.py "$RUNNER_TEMP/probe" --expect supplied
