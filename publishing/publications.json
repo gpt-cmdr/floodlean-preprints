@@ -1,0 +1,22 @@
+{
+  "schema": "floodlean-publications/1",
+  "publications": [
+    {
+      "id": "FL-2026-0001",
+      "slug": "floodlean-flagship",
+      "version": "1.0",
+      "type": "preprint",
+      "title": "FloodLean: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
+      "url": "https://floodlean.com/papers/floodlean-flagship.html",
+      "source_repo": "gpt-cmdr/floodlean",
+      "source_commit": "c2efc35b68aacf9db3ef3f8f94f819794ea975cf",
+      "posted": "2026-12-10",
+      "posted_by": "panel",
+      "review_label": "posted",
+      "lean_label": "kernel-verified",
+      "doi": null,
+      "status": "current",
+      "status_reason": null
+    }
+  ]
+}

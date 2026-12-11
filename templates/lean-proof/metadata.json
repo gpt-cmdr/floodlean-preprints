@@ -1,0 +1,49 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "",
+  "type": "lean-proof",
+  "title": "Storage routing keeps volumes non-negative (example)",
+  "abstract": null,
+  "plain_summary": "A storage cell that never releases more than it holds cannot reach a negative volume, at any time step.",
+  "does_not_show": "Nothing about floating-point arithmetic, or about a solver that does not enforce the release limit.",
+  "credit": null,
+  "credit_name": null,
+  "authors": [],
+  "conflicts": null,
+  "topics": [
+    "storage-routing"
+  ],
+  "engines": [],
+  "lean": {
+    "answer": "attached",
+    "reason": null,
+    "suggested_first_theorem": null,
+    "main_theorems": [
+      {
+        "name": "FloodLeanExample.volume_nonneg",
+        "says": "If every release is at most the volume available, the volume is never negative.",
+        "models": "S(t+1) = S(t) + I(t) - O(t)",
+        "assumes": "Whole-number volume units, non-negative inflow and starting volume."
+      }
+    ]
+  },
+  "claims": [],
+  "rerun": "python tools/submit.py lean papers/<name>",
+  "self_check": {
+    "checked": [],
+    "unsure": [],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": null,
+    "statement": null,
+    "builder_families": []
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "",
+  "type": "refutation",
+  "title": null,
+  "abstract": null,
+  "plain_summary": null,
+  "does_not_show": null,
+  "credit": null,
+  "credit_name": null,
+  "authors": [],
+  "conflicts": null,
+  "topics": [],
+  "engines": [],
+  "lean": {
+    "answer": null,
+    "reason": null,
+    "suggested_first_theorem": null
+  },
+  "claims": [],
+  "rerun": null,
+  "self_check": {
+    "checked": [],
+    "unsure": [],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": null,
+    "statement": null,
+    "builder_families": []
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}

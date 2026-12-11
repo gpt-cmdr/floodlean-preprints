@@ -1,0 +1,46 @@
+{
+  "schema": "floodlean-wanted/1",
+  "note": "Recognition only. A refutation counts as an answer.",
+  "wanted": [
+    {
+      "id": "W01",
+      "title": "Re-run the Ordering::Auto timings on a second, dedicated machine",
+      "type": "evidence",
+      "lean": "no",
+      "why": "Our published timings come from one shared machine.",
+      "answer": "A log from a second machine, whichever way it points."
+    },
+    {
+      "id": "W02",
+      "title": "Prove structure-rating continuity for SFINCS",
+      "type": "lean-proof",
+      "lean": "yes",
+      "why": "A jump in a rating curve can make a solver oscillate.",
+      "answer": "A Lean proof, or a counterexample with numbers."
+    },
+    {
+      "id": "W03",
+      "title": "Re-state the slot-limiter theorems for the merged public code (T13b)",
+      "type": "lean-proof",
+      "lean": "yes",
+      "why": "Our current proof covers the version before review, as the site says.",
+      "answer": "Lean statements and proofs taken from the merged public code only."
+    },
+    {
+      "id": "W04",
+      "title": "Replay real solver plans through the faer_direct_accel probes",
+      "type": "evidence",
+      "lean": "no",
+      "why": "The probes pass on test inputs only.",
+      "answer": "A log from at least one real plan you may share."
+    },
+    {
+      "id": "W05",
+      "title": "Bound the discretization error in the manufactured M1 backwater bed",
+      "type": "lean-proof",
+      "lean": "either",
+      "why": "The benchmark states a profile but not the error of its discrete bed.",
+      "answer": "A proof, or a refutation of the expected order."
+    }
+  ]
+}

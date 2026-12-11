@@ -1,0 +1,34 @@
+{
+  "schema": "floodlean-policy/1",
+  "version": "1",
+  "auto_post": false,
+  "auto_post_note": "Off until the trial with planted faults passes. Until then a human posts after two reviews.",
+  "reviewers": {
+    "model_families_required": 2,
+    "tie_break_family": true,
+    "decision_required": "POST",
+    "blockers_allowed": 0
+  },
+  "answer_within_hours": 24,
+  "limits": {
+    "open_submissions_per_account": 3,
+    "auto_posts_per_day": 10,
+    "bytes": 1000000,
+    "files": 60
+  },
+  "panel": {
+    "human_moderators": 1,
+    "ai_model_families_minimum": 2,
+    "names_published": false
+  },
+  "required_from_author": [
+    "the work itself, on a flood-science topic"
+  ],
+  "human_only": [
+    "grant Reviewed",
+    "approve a DOI",
+    "decide an appeal",
+    "withdraw another person's post",
+    "change this file"
+  ]
+}

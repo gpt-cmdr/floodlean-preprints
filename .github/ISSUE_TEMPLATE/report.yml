@@ -1,0 +1,29 @@
+name: Report a problem with a post
+description: A wrong result, a reference that does not exist, missing credit, or anything else that should be fixed.
+title: "[report] "
+labels: ["reported"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. For private data or a security problem, use **Security → Report a vulnerability** instead.
+  - type: input
+    id: post
+    attributes:
+      label: Which post?
+      placeholder: FL-2026-0001, or a link
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: Point to the sentence, table or theorem. Evidence helps us act faster.
+    validations:
+      required: true
+  - type: checkboxes
+    id: maintainer
+    attributes:
+      label: Optional
+      options:
+        - label: I maintain the software this post discusses and would like to reply beside it.

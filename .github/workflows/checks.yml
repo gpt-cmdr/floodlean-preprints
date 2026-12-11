@@ -1,0 +1,169 @@
+name: checks
+
+# Submissions come from strangers. This workflow therefore:
+#   - runs on GitHub-hosted Linux only, with read-only permission and no secrets;
+#   - takes its tools from the base branch, so a submission cannot change how it is checked;
+#   - never uses pull_request_target.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  submission-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      lean: ${{ steps.pick.outputs.lean }}
+      mathlib: ${{ steps.pick.outputs.mathlib }}
+      refs: ${{ steps.pick.outputs.refs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Take the tools from the base branch
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: git worktree add --detach "$RUNNER_TEMP/trusted" "$BASE_SHA"
+
+      - name: Check the submission
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -o pipefail
+          python3 -I -B "$RUNNER_TEMP/trusted/tools/check_submission.py" --base "$BASE_SHA" | tee "$RUNNER_TEMP/report.txt" || failed=1
+          { echo '## Submission check'; echo; echo '~~~text'; sed 's/~~~/~ ~ ~/g' "$RUNNER_TEMP/report.txt"; echo '~~~'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "${failed:-0}"
+
+      - name: Check everything already posted
+        if: github.event_name == 'push'
+        run: python3 -I -B tools/check_submission.py --all
+
+      - name: Find Lean files and references to check
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 -I -B - <<'PY'
+          import json, os, pathlib, re, subprocess
+          slugs = []
+          if os.environ["EVENT"] == "pull_request":
+              diff = subprocess.run(["git", "diff", "--name-only", "-z", os.environ["BASE_SHA"] + "...HEAD"],
+                                    check=True, capture_output=True, text=True).stdout.split("\0")
+              slugs = sorted({p.split("/")[1] for p in diff if p.startswith("papers/") and p.count("/") >= 2})
+          slugs = [s for s in slugs if re.fullmatch(r"[a-z0-9][a-z0-9-]{1,62}[a-z0-9]", s)]
+          lean = [s for s in slugs if list(pathlib.Path("papers", s, "lean").rglob("*.lean"))]
+          other = re.compile(r"^\s*(?:public\s+)?import\s+(?!Init\b|Std\b|Lean\b)", re.M)
+          mathlib = any(other.search(f.read_text("utf-8", "replace"))
+                        for s in lean for f in pathlib.Path("papers", s, "lean").rglob("*.lean"))
+          refs = [s for s in slugs if pathlib.Path("papers", s, "references.bib").is_file()]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("lean=%s\nmathlib=%s\nrefs=%s\n" % (json.dumps(lean), str(mathlib).lower(), json.dumps(refs)))
+          PY
+
+      - name: Test the tools
+        run: |
+          if git diff --quiet "${BASE_SHA:-HEAD}" HEAD -- papers/ 2>/dev/null; then
+            python3 -I -B -m unittest discover -s tests -v
+          else
+            cd "$RUNNER_TEMP/trusted" && python3 -I -B -m unittest discover -s tests
+          fi
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+  references:
+    needs: submission-checks
+    if: needs.submission-checks.outputs.refs != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: ${{ fromJson(needs.submission-checks.outputs.refs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look up every reference
+        env:
+          SLUG: ${{ matrix.slug }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -o pipefail
+          git worktree add --detach "$RUNNER_TEMP/trusted" "$BASE_SHA"
+          python3 -I -B "$RUNNER_TEMP/trusted/tools/vendor/verify_citations.py" --live --allow-empty \
+            --root "$GITHUB_WORKSPACE" --cache-dir "$RUNNER_TEMP/citations" "papers/$SLUG/references.bib" | tee "$RUNNER_TEMP/refs.txt" || failed=1
+          { echo "## References: $SLUG"; echo; echo '~~~text'; sed 's/~~~/~ ~ ~/g' "$RUNNER_TEMP/refs.txt"; echo '~~~'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "${failed:-0}"
+
+  lean-replay:
+    needs: submission-checks
+    if: needs.submission-checks.outputs.lean != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: ${{ fromJson(needs.submission-checks.outputs.lean) }}
+    env:
+      LEAN_VERSION: 4.36.0
+      LEAN_SHA256: 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Take the tools from the base branch
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git worktree add --detach "$RUNNER_TEMP/trusted" "$BASE_SHA"
+
+      - name: Install bubblewrap and the pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          test "$(cat "$RUNNER_TEMP/trusted/lean/lean-toolchain")" = "leanprover/lean4:v$LEAN_VERSION"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends bubblewrap zstd
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap >/dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o lean.tar.zst "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_SHA256  lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf lean.tar.zst && rm lean.tar.zst
+          echo "LEAN_HOME=$RUNNER_TEMP/lean-$LEAN_VERSION-linux" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/lean-$LEAN_VERSION-linux/bin" >> "$GITHUB_PATH"
+
+      - name: Get Mathlib
+        if: needs.submission-checks.outputs.mathlib == 'true'
+        working-directory: ${{ runner.temp }}/trusted/lean
+        run: lake exe cache get
+
+      - name: Compile in a sandbox and list what is proved
+        env:
+          SLUG: ${{ matrix.slug }}
+        run: |
+          set -o pipefail
+          python3 -I -B "$RUNNER_TEMP/trusted/tools/lean_check.py" "papers/$SLUG" --sandbox --json "$RUNNER_TEMP/lean-report.json" | tee "$RUNNER_TEMP/lean.md"
+          cat "$RUNNER_TEMP/lean.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lean-report-${{ matrix.slug }}
+          path: ${{ runner.temp }}/lean-report.json

@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FloodLean submission details",
+  "description": "Every field is optional. Leave out what you do not know. Never invent a value.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "floodlean-submission/1"
+    },
+    "slug": {
+      "type": "string",
+      "description": "The folder name."
+    },
+    "type": {
+      "enum": [
+        "preprint",
+        "refutation",
+        "evidence",
+        "lean-proof"
+      ]
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "One line."
+    },
+    "abstract": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "What was done and found."
+    },
+    "plain_summary": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Two or three sentences for an engineer who does not use Lean."
+    },
+    "does_not_show": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The most important thing a reader might wrongly conclude."
+    },
+    "credit": {
+      "enum": [
+        "named",
+        "handle",
+        "anonymous",
+        null
+      ],
+      "description": "Ask the person. Blank means anonymous."
+    },
+    "credit_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The handle or pen name to show, when credit is handle."
+    },
+    "authors": {
+      "type": "array",
+      "description": "Only when credit is named. Every person listed must have agreed.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Full name as it should be cited."
+          },
+          "orcid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Leave null if unknown."
+          },
+          "affiliation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional."
+          },
+          "github": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CRediT roles."
+          },
+          "consent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link showing this person agreed, for co-authors."
+          }
+        }
+      }
+    },
+    "claim_code_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "For anonymous work: the SHA-256 of a secret code you keep, so you can prove later that it is yours."
+    },
+    "conflicts": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Any stake in a product or agency discussed."
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "engines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Use the maintainers' own wording."
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": ""
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": ""
+          },
+          "maintainer_contact": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Public link only."
+          }
+        }
+      }
+    },
+    "lean": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "attached",
+            "in-progress",
+            "want-help",
+            "does-not-fit",
+            null
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why it does not fit, if that is the answer."
+        },
+        "main_theorems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Full Lean name."
+              },
+              "says": {
+                "type": "string",
+                "description": "What it states, in plain words."
+              },
+              "models": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The equation, rule or source line it models."
+              },
+              "assumes": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Conditions a reader should know."
+              }
+            }
+          }
+        },
+        "suggested_first_theorem": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "For work with no proof yet."
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "C01, C02, ..."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The exact sentence from manuscript.md."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Files in this folder or https links."
+          },
+          "does_not_show": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The limit of this claim."
+          }
+        }
+      }
+    },
+    "rerun": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Commands to reproduce the result."
+    },
+    "self_check": {
+      "type": "object",
+      "properties": {
+        "checked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unsure": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "read_by_author": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "about_work": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "When this studies someone else's paper: doi, title, authors, licence."
+    },
+    "maintainer_material": {
+      "enum": [
+        "none",
+        "quoted-with-consent",
+        "withheld",
+        null
+      ]
+    },
+    "ai_assistance": {
+      "type": "object",
+      "properties": {
+        "used": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "statement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": ""
+        },
+        "builder_families": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "So that a different family can review it."
+        }
+      }
+    },
+    "licenses": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "const": "CC-BY-4.0"
+        },
+        "code": {
+          "const": "MIT"
+        }
+      }
+    },
+    "hold": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "attribution",
+          "coauthor-consent",
+          "security"
+        ]
+      },
+      "description": "Any entry stops posting."
+    }
+  }
+}
