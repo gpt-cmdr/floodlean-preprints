@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepare and submit work to FloodLean. Written for coding agents. Standard library only; needs git and gh.
 
-  python tools/submit.py init lean-proof my-proof     start a folder (or: preprint | refutation | evidence)
+  python tools/submit.py init lean-proof my-proof     start a folder (or: preprint | refutation | evidence | software)
   python tools/submit.py sums papers/my-proof         record checksums of figures, data, logs and code
   python tools/submit.py check papers/my-proof        run the same checks we run
   python tools/submit.py lean papers/my-proof         compile the Lean files and list what they prove
@@ -30,7 +30,7 @@ sys.path.insert(0, TOOLS)
 import check_submission as cs  # noqa: E402
 
 UPSTREAM = "gpt-cmdr/floodlean-preprints"
-KINDS = ("preprint", "refutation", "evidence", "lean-proof")
+KINDS = ("preprint", "refutation", "evidence", "lean-proof", "software")
 SUMMED = ("figures", "data", "logs", "code")
 NOTICE = (
     "The submission is public as soon as it is opened. We can take a page down, but we cannot recall copies. "
@@ -113,15 +113,54 @@ def title_of(meta: dict, slug: str) -> str:
     return one_line(meta.get("title"), 160) or slug.replace("-", " ")
 
 
+NOT_PROVIDED = "Not provided"
+
+
+def software_lines(meta: dict) -> list[str]:
+    """Optional software details for the pull request text. A missing value reads "Not provided" and never blocks."""
+    sw = meta.get("software") if isinstance(meta.get("software"), dict) else {}
+    if meta.get("type") != "software" and not sw:
+        return []
+
+    def val(key: str, limit: int = 200) -> str:
+        value = sw.get(key)
+        return one_line(value, limit) if isinstance(value, str) and value.strip() else NOT_PROVIDED
+
+    def link(key: str) -> str:
+        value = sw.get(key)
+        return value.strip() if isinstance(value, str) and value.strip() and not cs.link_problem(value) else NOT_PROVIDED
+
+    llm = sw.get("llm_assistance") if isinstance(sw.get("llm_assistance"), dict) else {}
+    parts = [p for p in llm.get("parts") or [] if p in cs.LLM_PARTS] if isinstance(llm.get("parts"), list) else []
+    tools = [one_line(t, 60) for t in llm.get("tools_used") or [] if isinstance(t, str)] if isinstance(llm.get("tools_used"), list) else []
+    if llm.get("used") is False:
+        help_line = "None."
+    elif llm.get("used") or parts or tools:
+        help_line = "Yes" + (" (%s)" % ", ".join(parts) if parts else "") + (", with " + ", ".join(tools) if tools else "") + ". Welcome here."
+    else:
+        help_line = NOT_PROVIDED
+    return [
+        "**Repository:** " + link("repository_url"),
+        "**Commit or tag:** " + val("commit_or_tag", 100),
+        "**Project licence:** " + val("license", 80),
+        "**Tests:** " + val("test_command"),
+        "**LLM assistance:** " + help_line,
+        "**Lean proof pack:** " + link("companion_proof_pack"),
+        "**Parity benchmark:** " + link("parity_benchmark"),
+        "**Scope:** " + val("experimental_or_regulatory_scope", 600),
+    ]
+
+
 def pr_body(meta: dict, rep: cs.Report) -> str:
     does_not = one_line(meta.get("does_not_show"), 600)
     ai = meta.get("ai_assistance") if isinstance(meta.get("ai_assistance"), dict) else {}
     lines = [
         "**Type:** " + (meta.get("type") if meta.get("type") in cs.TYPES else "not stated"),
         "**Credit:** " + credit_line(meta),
-        "**Summary:** " + (one_line(meta.get("plain_summary") or meta.get("abstract"), 1200) or "not provided"),
-        "**What this does not show:** " + (does_not or "not provided"),
+        "**Summary:** " + (one_line(meta.get("plain_summary") or meta.get("abstract"), 1200) or NOT_PROVIDED),
+        "**What this does not show:** " + (does_not or NOT_PROVIDED),
         "**AI use:** " + {True: "AI tools were used to produce this work.", False: "No AI tools were used."}.get(ai.get("used"), "not stated"),
+        *software_lines(meta),
         "", "Local check: no blocking findings.", "", NOTICE,
     ]
     return "\n\n".join(x for x in lines if x)
@@ -168,6 +207,8 @@ def open_pr(folder: str, yes: bool) -> int:
     print("\nThis is what becomes public:")
     print("  Title   " + title_of(meta, slug))
     print("  Credit  " + credit_line(meta))
+    if cs.software_repository(meta):
+        print("  Repo    " + cs.software_repository(meta))
     for rel, _ in cs.walk(folder):
         print("  File    papers/%s/%s" % (slug, rel))
     print("\n" + NOTICE)

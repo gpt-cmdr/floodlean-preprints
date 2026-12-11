@@ -6,7 +6,7 @@ Two kinds of agent read this file: one **submitting** a person's work, and one *
 
 **Goal:** turn your person's files into one folder, `papers/<name>/`, and open one pull request. Expect minutes, not hours.
 
-1. **Start.** `python tools/submit.py init <lean-proof|preprint|refutation|evidence> <name>`. This needs Python 3.10 or later, `git` and [`gh`](https://cli.github.com/) signed in to a GitHub account.
+1. **Start.** `python tools/submit.py init <lean-proof|preprint|refutation|evidence|software> <name>`. This needs Python 3.10 or later, `git` and [`gh`](https://cli.github.com/) signed in to a GitHub account.
 2. **Bring in the work.** Convert Word or LaTeX to Markdown in `manuscript.md`. Put Lean files in `lean/`, figures in `figures/` (SVG or PNG), and logs, tables and code in `logs/`, `data/` and `code/`. **A Lean proof needs no manuscript;** delete any template file you do not use.
 3. **Fill in what the files support.** Every field in `metadata.json` is optional; [`publishing/schemas/metadata.schema.json`](publishing/schemas/metadata.schema.json) explains each one. **Leave out what is missing. Never invent a reference, number, log or author.**
 4. **Check the substance.** List each main claim beside the file that supports it, and say what it does not show. Open every reference and confirm that it exists and supports the sentence citing it.
@@ -14,6 +14,8 @@ Two kinds of agent read this file: one **submitting** a person's work, and one *
 6. **Run the checks.** `python tools/submit.py check papers/<name>`. Fix every `BLOCK`. A `NOTE` never stops a post.
 7. **Ask your person** how they want to be credited: their name, a handle, or anonymous. Blank means anonymous.
 8. **Show them everything.** `python tools/submit.py open papers/<name>` prints exactly what would become public and sends nothing. Tell them what you were unsure about. **Only after they agree,** run it again with `--yes`.
+
+**Open-source software:** open-source flood-science software built with LLM or AI assistance is welcome as a first-class submission. Whether AI wrote the code, docs, or tests is never a strike against posting. Use `init software`. The public `https://` repository address in `software.repository_url` is a complete submission, and `manuscript.md` is optional. Everything else under `software` is optional too: pin `commit_or_tag`, give the project's `license`, `language` and `test_command`, say which `llm_assistance.parts` AI helped with, link a `parity_benchmark` and a `companion_proof_pack`, list `third_party` code with its licence, and state the `experimental_or_regulatory_scope`. Never put a local path, a private or internal server, or a link with a token in it. Do not copy the project's source into the folder. Mark any speed, accuracy or parity claim without a test or benchmark as unverified, and never claim agency approval or a P.E. seal the software does not have.
 
 To fix or update a submission, edit the folder and run `open --yes` again. It updates the same pull request.
 

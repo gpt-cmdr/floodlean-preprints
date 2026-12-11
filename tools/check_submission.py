@@ -10,7 +10,8 @@ Two kinds of finding:
   NOTE   information for readers, reviewers or the author. Never stops a post.
 
 A missing optional field is never a BLOCK. The only thing a submission needs is the work itself:
-a manuscript, or a Lean file. Exit code 0 iff there are no BLOCK findings.
+a manuscript, a Lean file, or (for open-source software) the public https:// address of the repository.
+Exit code 0 iff there are no BLOCK findings.
 
 Nothing in a submission is ever executed here.
 """
@@ -43,14 +44,36 @@ PANEL_FOLDERS = {"screening", "reviews", "replies"}
 SUFFIXES = {".md", ".json", ".bib", ".txt", ".csv", ".log", ".svg", ".png", ".py", ".lean", ".cff", ".patch"}
 LEAN_FILES = {"lean-toolchain", "lakefile.toml", "lake-manifest.json"}
 
-TYPES = {"preprint", "refutation", "evidence", "lean-proof"}
+TYPES = {"preprint", "refutation", "evidence", "lean-proof", "software"}
 CREDITS = {"named", "handle", "anonymous"}
 LEAN_ANSWERS = {"attached", "in-progress", "want-help", "does-not-fit"}
 KNOWN_KEYS = {
     "schema", "slug", "type", "title", "abstract", "plain_summary", "credit", "credit_name", "claim_code_sha256",
     "authors", "conflicts", "topics", "engines", "lean", "rerun", "self_check", "about_work",
     "maintainer_material", "ai_assistance", "claims", "does_not_show", "licenses", "hold", "drafted_by_floodlean",
+    "software",
 }
+
+# Open-source software. Every field is optional; a public repository address is the work itself.
+SOFTWARE_KEYS = {
+    "repository_url", "commit_or_tag", "license", "language", "test_command", "llm_assistance",
+    "companion_proof_pack", "parity_benchmark", "experimental_or_regulatory_scope", "third_party",
+}
+SOFTWARE_LINKS = ("repository_url", "companion_proof_pack", "parity_benchmark")
+LLM_PARTS = {"code", "docs", "tests", "design", "data", "review", "other"}
+REF_RE = re.compile(r"[0-9a-f]{7,40}$|[A-Za-z0-9][A-Za-z0-9._/+-]{0,99}$")
+HOST_RE = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$")
+PRIVATE_HOST_RE = re.compile(
+    r"(?:^|\.)(?:localhost|local|lan|internal|intranet|corp|home|private|localdomain|arpa|test|invalid|example)$")
+LOCAL_PATH_RE = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\|/|~|\.{1,2}[\\/]|file:)", re.I)
+REGULATORY_RE = re.compile(
+    r"\b(?:FEMA|USACE|Corps of Engineers|NOAA|USGS|EPA|regulator[sy]?)\b[^.\n]{0,60}"
+    r"\b(?:approv|endors|certif|accept|sanction)\w*"
+    r"|\b(?:approv|endors|certif|accept|sanction)\w*\b[^.\n]{0,40}\b(?:by|from)\s+(?:FEMA|USACE|the Corps|NOAA|USGS|EPA|regulators?)\b"
+    r"|\bP\.\s?E\.?\s+(?:seal|stamp|certif)\w*|\b(?:sealed|stamped)\s+by\s+an?\s+(?:P\.\s?E\.|professional engineer)",
+    re.I)
+SENTENCE_END_RE = re.compile(r"[.!?]\s+(?=[A-Z])|\n")
+NEGATED_RE = re.compile(r"\b(?:not|no|never|nor|without|neither|isn't|aren't|doesn't)\b", re.I)
 
 # Invisible or direction-changing characters. U+200C/U+200D are legitimate in some scripts but have no
 # place in this repository's English text, Lean or data files.
@@ -251,11 +274,14 @@ def check_folder(folder: str) -> Report:
 
     manuscript = texts.get("manuscript.md", "")
     lean_files = [r for r in texts if r.startswith("lean/") and r.endswith(".lean") and texts[r].strip()]
-    if not manuscript.strip() and not lean_files:
-        rep.block("no-work", ".", "There is no manuscript.md and no Lean file, so there is nothing to post.",
-                  fix="Add the write-up as manuscript.md, or a proof under lean/.")
-
     meta = check_metadata(texts.get("metadata.json"), slug, manuscript, texts, pngs, rep)
+    if not manuscript.strip() and not lean_files and not software_repository(meta):
+        if meta.get("type") == "software":
+            rep.block("no-work", ".", "There is no public repository address, manuscript.md or Lean file, so there is nothing to post.",
+                      fix='Put the project\'s public https:// address in "software": {"repository_url": ...}, or add manuscript.md.')
+        else:
+            rep.block("no-work", ".", "There is no manuscript.md and no Lean file, so there is nothing to post.",
+                      fix="Add the write-up as manuscript.md, or a proof under lean/.")
     anonymous = meta.get("credit") not in ("named", "handle")
 
     for rel, text in texts.items():
@@ -420,7 +446,141 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
                 rep.note("not-provided", where, "%s: what it does not show is not stated." % cid)
     else:
         rep.note("not-provided", where, "claims: not provided.")
+    if "software" in meta or meta.get("type") == "software":
+        check_software(meta, manuscript, rep)
     return meta
+
+
+# --------------------------------------------------------------------------- open-source software
+
+def link_problem(value: str) -> tuple[str, str] | None:
+    """Why a link cannot go on a public page, as (kind, reason); None when it is a public https:// address."""
+    v = value.strip()
+    if not v:
+        return None
+    if LOCAL_PATH_RE.match(v):
+        return "private", "it is a path on someone's computer or network, not a public address"
+    m = re.match(r"([A-Za-z][A-Za-z0-9+.-]*)://([^/?#]*)", v)
+    if not m:
+        if re.match(r"[\w.-]+@[\w.-]+:", v):
+            return "format", "it is an SSH address; readers need the https:// address"
+        return "format", "it is not a web address"
+    scheme, authority = m.group(1).lower(), m.group(2)
+    if "@" in authority:
+        return "private", "it carries a user name or access token"
+    if scheme != "https":
+        return "format", "it uses %s://; only https:// links are shown" % scheme[:10]
+    host = authority.rsplit(":", 1)[0].lower()
+    if authority.startswith("[") or re.fullmatch(r"[0-9.]*", host):
+        return "private", "it points at a numeric address, not a public host name"
+    if not HOST_RE.match(host) or PRIVATE_HOST_RE.search(host):
+        return "private", "it points at a private or internal host"
+    if re.search(r"[?&](?:token|access_token|private_token|key|sig|signature|auth)=", v, re.I):
+        return "private", "it carries an access token"
+    if re.search(r"\s", v):
+        return "format", "it contains spaces"
+    return None
+
+
+def software_repository(meta: dict) -> str:
+    """The public repository address of a software submission, or "" when there is none that can be shown."""
+    sw = meta.get("software") if isinstance(meta.get("software"), dict) else {}
+    url = sw.get("repository_url")
+    return url.strip() if meta.get("type") == "software" and isinstance(url, str) and url.strip() and not link_problem(url) else ""
+
+
+def check_software(meta: dict, manuscript: str, rep: Report) -> None:
+    """Every software field is optional. Links that are private or cannot be shown block; anything else is a note."""
+    where = "metadata.json"
+    sw = meta.get("software")
+    if sw is None:
+        sw = {}
+    if not isinstance(sw, dict):
+        rep.note("malformed", where, "software must be an object; ignored.")
+        sw = {}
+    for key in sorted(set(sw) - SOFTWARE_KEYS):
+        rep.note("unknown-field", where, "Unknown field software.%s; ignored." % str(key)[:40])
+
+    def text(key: str, missing: str = "") -> str:
+        value = sw.get(key)
+        if value is None or (isinstance(value, str) and not value.strip()):
+            rep.note("not-provided", where, "software.%s: not provided.%s" % (key, " " + missing if missing else ""))
+            return ""
+        if not isinstance(value, str):
+            rep.note("malformed", where, "software.%s must be text; ignored." % key)
+            return ""
+        return value.strip()
+
+    def link(key: str, value) -> None:
+        if not isinstance(value, str) or not value.strip():
+            return
+        problem = link_problem(value)
+        if problem:
+            kind, why = problem
+            rep.block("private-data" if kind == "private" else "software-link", where,
+                      "%s cannot be shown: %s." % (key, why),
+                      fix="Use the project's public https:// address, for example on GitHub, GitLab or Codeberg.")
+
+    url = text("repository_url", "Readers and screeners need the public https:// address of the repository."
+               if meta.get("type") == "software" else "")
+    link("software.repository_url", sw.get("repository_url"))
+    if url and not link_problem(url) and re.search(r"/(?:tree|blob|commit)/", url) is None and not sw.get("commit_or_tag"):
+        rep.note("not-provided", where, "software.commit_or_tag: not provided. Readers will see the moving default branch.",
+                 fix="Name the release tag or commit that this submission describes.")
+    elif "commit_or_tag" in sw:
+        ref = sw.get("commit_or_tag")
+        if ref not in (None, "") and (not isinstance(ref, str) or not REF_RE.match(ref.strip())):
+            rep.note("malformed", where, "software.commit_or_tag should be a commit hash or a tag name; ignored.")
+    licence = text("license", "Screeners will read the repository's own licence file.")
+    if licence and re.search(r"proprietary|all rights reserved|^none$|unlicen[cs]ed|closed", licence, re.I):
+        rep.note("software-license", where, "software.license (%s) does not read as an open-source licence. "
+                 "Screeners will check that the project is open source." % licence[:40])
+    for key in ("language", "test_command", "experimental_or_regulatory_scope"):
+        if key in sw:
+            text(key)
+    for key in SOFTWARE_LINKS[1:]:
+        if key in sw and sw[key] not in (None, "") and not isinstance(sw[key], str):
+            rep.note("malformed", where, "software.%s must be a link; ignored." % key)
+        link("software." + key, sw.get(key))
+
+    llm = sw.get("llm_assistance")
+    if llm is not None:
+        if not isinstance(llm, dict):
+            rep.note("malformed", where, "software.llm_assistance must be an object; ignored.")
+        else:
+            parts = llm.get("parts")
+            if parts is not None and (not isinstance(parts, list) or any(p not in LLM_PARTS for p in parts)):
+                rep.note("malformed", where, "software.llm_assistance.parts should list some of %s; ignored." % ", ".join(sorted(LLM_PARTS)))
+            tools = llm.get("tools_used")
+            if tools is not None and (not isinstance(tools, list) or not all(isinstance(t, str) for t in tools)):
+                rep.note("malformed", where, "software.llm_assistance.tools_used should be a list of names; ignored.")
+            if llm.get("used") not in (None, True, False):
+                rep.note("malformed", where, "software.llm_assistance.used should be true or false; ignored.")
+
+    third = sw.get("third_party")
+    if third is not None:
+        if not isinstance(third, list):
+            rep.note("malformed", where, "software.third_party must be a list; ignored.")
+        else:
+            for i, item in enumerate(third, 1):
+                if not isinstance(item, dict):
+                    rep.note("malformed", where, "software.third_party item %d is not an object; ignored." % i)
+                    continue
+                if not item.get("license"):
+                    rep.note("not-provided", where, "software.third_party item %d (%s): licence not stated."
+                             % (i, str(item.get("name") or "unnamed")[:60]))
+                link("software.third_party[%d].url" % i, item.get("url"))
+
+    scope = " ".join(str(v) for v in (sw.get("experimental_or_regulatory_scope"), meta.get("abstract"),
+                                      meta.get("plain_summary"), manuscript) if isinstance(v, str))
+    for m in REGULATORY_RE.finditer(scope):
+        ends = [b.end() for b in SENTENCE_END_RE.finditer(scope, 0, m.start())]
+        if NEGATED_RE.search(scope[ends[-1] if ends else 0:m.end()]):
+            continue
+        rep.note("regulatory-claim", where, "The text mentions regulatory approval, endorsement or a P.E. seal. "
+                 "Screeners will check that it is accurate and linked to a public record.",
+                 fix="If no agency or engineer has approved the software, say that plainly.")
+        break
 
 
 def check_anonymous(texts: dict, rep: Report) -> None:

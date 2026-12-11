@@ -1,6 +1,6 @@
 # FloodLean Preprints
 
-**Post AI-assisted work about floods: papers, Lean proofs, benchmarks, and ideas that failed.**
+**Post AI-assisted work about floods: papers, Lean proofs, benchmarks, open-source software, and ideas that failed.**
 Read it at [floodlean.com](https://floodlean.com/). Proof packs that pass the full clean-room gate live in [`gpt-cmdr/floodlean`](https://github.com/gpt-cmdr/floodlean).
 
 ## Submit
@@ -13,6 +13,10 @@ The only thing you must send is the work itself, on a flood-science topic. A nam
 
 **Only have a proof?** One `.lean` file is a complete submission. No paper is needed.
 
+**Built an open-source flood-science tool with an LLM?** It is welcome as a first-class submission. Whether AI wrote the code, docs, or tests is never a strike against posting. The public repository address is a complete submission; give your agent this prompt instead:
+
+> Submit my open-source flood-science project to FloodLean as a software submission. Clone https://github.com/gpt-cmdr/floodlean-preprints, follow its AGENTS.md and run `python tools/submit.py init software <name>`. Use the project's public repository address and pin the release tag or commit. Fill in only what the repository supports: licence, test command, which parts AI helped with, and links to any benchmark or Lean proof. If something is missing, leave it out and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree.
+
 ## What you can post
 
 | Type | What it is |
@@ -21,6 +25,7 @@ The only thing you must send is the work itself, on a flood-science topic. A nam
 | **Preprint** | A paper or technical note |
 | **Refutation** | An idea that did not work, with the evidence |
 | **Engine evidence** | One engine, one test, one log |
+| **Open-source project** | Flood-science software in a public repository, LLM-assisted welcome. We check that the repository matches the description, that speed, accuracy and parity claims are backed by tests or marked unverified, and that upstream code is licensed and credited. |
 
 ## What happens next
 
