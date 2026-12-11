@@ -27,7 +27,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: comment-${{ github.event.workflow_run.head_sha }}
+  group: comment-${{ github.event.workflow_run.head_repository.id || github.repository_id }}-${{ github.event.workflow_run.head_branch || github.event.workflow_run.id }}
   cancel-in-progress: false
 
 jobs:
@@ -42,7 +42,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -I -B - <<'PY'
-          import io, json, os, re, sys, urllib.parse, urllib.request, zipfile
+          import io, ipaddress, json, os, re, sys, urllib.parse, urllib.request, zipfile
 
           API = "https://api.github.com"
           UA = "floodproofs-prevet/1"
@@ -54,7 +54,7 @@ jobs:
           MAX_COMMENT = 12_000              # GitHub allows 65,536; stay far below
           EXCERPT_SUBMISSION = 4_000
           EXCERPT_OTHER = 1_500
-          SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$")
+          SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{1,62}[a-z0-9]\Z")
           JOBS = ("submission-checks", "references", "lean-replay")
           LEAN_LABELS = {"none": "No Lean yet", "supplied": "Lean supplied", "compiles": "Lean compiles"}
           CONCLUSIONS = {"success": "✅ passed", "failure": "❌ failed", "cancelled": "⚪ cancelled",
@@ -62,9 +62,23 @@ jobs:
                          "action_required": "⏸ awaiting approval", "stale": "⚪ stale", "startup_failure": "❌ failed to start"}
 
 
+          def _safe_redirect_url(url):
+              p = urllib.parse.urlparse(str(url or ""))
+              host = (p.hostname or "").lower()
+              if p.scheme != "https" or not host or host == "localhost" or host.endswith((".local", ".internal", ".lan")):
+                  return False
+              try:
+                  ip = ipaddress.ip_address(host)
+                  return False
+              except ValueError:
+                  return "." in host
+
+
           class NoAuthRedirect(urllib.request.HTTPRedirectHandler):
-              """Artifact downloads redirect to storage; never forward the token there."""
+              """Artifact downloads redirect to storage; never forward the token or follow unsafe targets."""
               def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  if not _safe_redirect_url(newurl):
+                      raise ValueError("refused unsafe redirect target")
                   new = super().redirect_request(req, fp, code, msg, headers, newurl)
                   if new is not None:
                       for key in list(new.headers):
@@ -200,15 +214,16 @@ jobs:
                       raw = files.get("lean-report.json")
                       try:
                           rep = json.loads(raw) if raw else None
-                      except ValueError:
+                      except (ValueError, RecursionError):
                           rep = None
                       data["lean"][slug] = rep if isinstance(rep, dict) else None
               return data
 
 
-          def download(art, request=gh):
+          def download(art, request=gh, repo=None):
               url = str(art.get("archive_download_url") or "")
-              if not url.startswith(API + "/repos/"):
+              prefix = ("%s/repos/%s/actions/artifacts/" % (API, repo)) if repo else (API + "/repos/")
+              if not url.startswith(prefix):
                   raise ValueError("unexpected download address")
               return request("GET", url, raw=True)
 
@@ -242,7 +257,7 @@ jobs:
               """One untrusted value for a table cell or inline code: plain, short, inert."""
               text = " ".join(clean(text).split())
               text = re.sub(r"[^A-Za-z0-9_.,:/()'+= -]", "", text.replace("@ ", "@"))
-              text = text.replace("@", "")
+              text = " ".join(text.replace("@", "").split())
               return (text[: limit - 1] + "…") if len(text) > limit else (text or "?")
 
 
@@ -329,8 +344,8 @@ jobs:
 
           def is_ours(comment):
               user = (comment or {}).get("user") or {}
-              bot = user.get("type") == "Bot" or user.get("login") == "github-actions[bot]"
-              return bot and MARKER in str((comment or {}).get("body") or "")
+              body = str((comment or {}).get("body") or "")
+              return user.get("login") == "github-actions[bot]" and body.lstrip().startswith(MARKER)
 
 
           def upsert(repo, number, body, request=gh):
@@ -364,12 +379,18 @@ jobs:
               if not pull or not pull.get("number"):
                   print("::notice title=comment-submission::No pull request matches this run; nothing to comment on.")
                   return 0
+              pr_head_sha = (pull.get("head") or {}).get("sha")
+              run_head_sha = run.get("head_sha")
+              if pr_head_sha and run_head_sha and pr_head_sha != run_head_sha:
+                  print("::notice title=comment-submission::Run commit %s is superseded by PR head %s; skipping stale comment." % (
+                      cell(run_head_sha, 12), cell(pr_head_sha, 12)))
+                  return 0
               try:
                   artifacts = list_artifacts(repo, run["id"], get)
               except Exception as exc:
                   print("::warning::Could not list artifacts: %s" % type(exc).__name__)
                   artifacts = []
-              data = collect(artifacts, lambda art: download(art, request))
+              data = collect(artifacts, lambda art: download(art, repo=repo, request=request))
               try:
                   jobs = (get("/repos/%s/actions/runs/%d/jobs?per_page=100" % (repo, int(run["id"]))) or {}).get("jobs") or []
               except Exception as exc:

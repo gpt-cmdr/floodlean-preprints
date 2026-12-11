@@ -172,6 +172,8 @@ jobs:
         with:
           name: lean-report-${{ matrix.slug }}
           path: ${{ runner.temp }}/lean-report.json
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The replay tool must give the right label on proofs we already know, inside the same sandbox.
   lean-selftest:

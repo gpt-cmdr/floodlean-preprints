@@ -74,7 +74,8 @@ class Schema(unittest.TestCase):
         self.assertEqual(policy["schema"], "floodlean-policy/1")
         self.assertEqual(policy["revision"]["default"], "option_a")
         self.assertIn("FIX", policy["revision"]["when"])
-        self.assertEqual(policy["reviewers"]["tie_break"]["on_appeal"], "third_model_family_if_available_else_human_editor")
+        self.assertEqual(policy["reviewers"]["tie_break"]["on_disputed_blocker"], "third_model_family_if_available_else_human_editor")
+        self.assertIn("decide an appeal", policy["human_only"])
         self.assertEqual(policy["screening_records"]["schema"], "publishing/schemas/screening.schema.json")
         self.assertEqual(policy["screening_records"]["schema_id"], "floodlean-screening/1")
         self.assertFalse(policy["auto_post"])
@@ -193,6 +194,26 @@ class CheckSubmissionAcceptsScreening(unittest.TestCase):
 
     def test_no_screening_folder_is_fine(self):
         self.assertEqual(self.findings({"manuscript.md": GOOD_MD}, "BLOCK"), [])
+
+    def test_audit52_screening_semantic_and_recursion_hardening(self):
+        # Trailing newline on 40-hex commit rejected
+        self.assertTrue(vs.validate_record(rec(commit=("a" * 40) + "\n")))
+        # POST with on_topic=False rejected
+        self.assertTrue(vs.validate_record(rec(decision="POST", on_topic=False)))
+        # FIX with zero blockers rejected
+        self.assertTrue(vs.validate_record(rec(decision="FIX", findings=[])))
+        # Whitespace-only minLength:1 rejected
+        self.assertTrue(vs.validate_record(rec(model_family="   ")))
+        # Deeply nested JSON does not crash validate_file or check_submission
+        deep = "[" * 20000 + "]" * 20000
+        deep_path = os.path.join(self.tmp, "1-deep.json")
+        with open(deep_path, "w", encoding="utf-8") as fh:
+            fh.write(deep)
+        errs, _ = vs.validate_file(deep_path)
+        self.assertTrue(any("not readable JSON" in e for e in errs))
+        notes = self.findings({"manuscript.md": GOOD_MD, "metadata.json": deep, "screening/odd.json": deep}, "NOTE")
+        self.assertTrue(any(f["rule"] == "malformed" for f in notes))
+        self.assertTrue(any(f["rule"] == "screening-record" and "file name" in f["message"] for f in notes))
 
 
 if __name__ == "__main__":

@@ -10,8 +10,8 @@
     "blockers_allowed": 0,
     "tie_break": {
       "on_disagreement": "revision",
-      "on_appeal": "third_model_family_if_available_else_human_editor",
-      "note": "When the author's declared builder is from a major AI model family and two independent screeners disagree (POST vs FIX), default to an Option A revision round. An appealed disputed blocker goes to a third independent model family if available, else the human editor. A further appeal is decided by a human."
+      "on_disputed_blocker": "third_model_family_if_available_else_human_editor",
+      "note": "When the author's declared builder is from a major AI model family and two independent screeners disagree (POST vs FIX), default to an Option A revision round. If the author contests a disputed blocker before revising, a third independent model family decides when available, else the human editor. Any formal `appeal` comment is always decided by a human."
     }
   },
   "answer_within_hours": 24,

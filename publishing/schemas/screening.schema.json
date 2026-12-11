@@ -143,6 +143,9 @@
       },
       "then": {
         "properties": {
+          "on_topic": {
+            "const": true
+          },
           "findings": {
             "not": {
               "contains": {
@@ -155,6 +158,40 @@
                   "severity"
                 ]
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "FIX"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "contains": {
+              "properties": {
+                "severity": {
+                  "const": "BLOCKER"
+                },
+                "fix": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "severity",
+                "fix"
+              ]
             }
           }
         }

@@ -162,12 +162,15 @@ class CommentWorkflowShapeTests(unittest.TestCase):
         self.assertNotIn("${{", script)
         for line in self.text.splitlines():
             if "${{" in line and not line.lstrip().startswith("#"):
-                self.assertRegex(line.strip(), r"^(group: comment-\$\{\{ github\.event\.workflow_run\.head_sha \}\}|GH_TOKEN: \$\{\{ github\.token \}\})$")
+                self.assertRegex(
+                    line.strip(),
+                    r"^(group: comment-\$\{\{ github\.event\.workflow_run\.head_repository\.id \|\| github\.repository_id \}\}-\$\{\{ github\.event\.workflow_run\.head_branch \|\| github\.event\.workflow_run\.id \}\}|GH_TOKEN: \$\{\{ github\.token \}\})$",
+                )
 
     def test_script_is_valid_standard_library_python(self):
         script = extract_script(self.text)
         compile(script, "comment-submission.py", "exec")
-        allowed = {"io", "json", "os", "re", "sys", "urllib", "zipfile"}
+        allowed = {"io", "ipaddress", "json", "os", "re", "sys", "urllib", "zipfile"}
         for mod in re.findall(r"(?m)^(?:import|from)\s+([\w.]+(?:\s*,\s*[\w.]+)*)", script):
             for name in mod.split(","):
                 self.assertIn(name.strip().split(".")[0], allowed)
@@ -403,7 +406,7 @@ class RenderTests(unittest.TestCase):
         self.assertIn("**unknown**", body)
         for bad in ("<script>", "<b>", "@owner", "[y]", "T`", "`x`"):
             self.assertNotIn(bad, body)
-        self.assertIn("(toolchain `x  y(javascript:alert(1))`)", body)  # inert inside a code span
+        self.assertIn("(toolchain `x y(javascript:alert(1))`)", body)  # inert inside a code span
         self.assertTrue(self.fences_balanced(body))
 
     def test_comment_stays_small(self):
@@ -453,7 +456,7 @@ class StickyCommentTests(unittest.TestCase):
 
     def test_finds_our_comment_on_a_later_page(self):
         filler = [{"id": i, "user": {"login": "u", "type": "User"}, "body": "x"} for i in range(100)]
-        ours = {"id": 777, "user": {"login": "floodproofs-bot", "type": "Bot"}, "body": "a " + self.marker}
+        ours = {"id": 777, "user": {"login": "github-actions[bot]", "type": "Bot"}, "body": self.marker + "\nold"}
         gh = FakeGitHub(comments=filler + [ours])
         self.assertEqual(self.ns["upsert"]("o/r", 6, "NEW", gh), "updated")
         self.assertEqual(gh.calls[-1][1], "/repos/o/r/issues/comments/777")
@@ -620,6 +623,66 @@ class RenameTests(unittest.TestCase):
             self.assertNotIn("floodlean-preprints", text, rel)
             self.assertNotIn("floodlean.com", text, rel)
             self.assertNotIn("FloodLean ", text, rel)
+
+
+class Audit52HardeningTests(unittest.TestCase):
+    def setUp(self):
+        self.ns = load(COMMENT, "audit52_comment_under_test")
+
+    def test_is_ours_strictly_matches_github_actions_bot_at_start(self):
+        marker = self.ns["MARKER"]
+        self.assertTrue(self.ns["is_ours"]({"user": {"login": "github-actions[bot]", "type": "Bot"}, "body": marker + "\nhi"}))
+        self.assertFalse(self.ns["is_ours"]({"user": {"login": "coderabbitai[bot]", "type": "Bot"}, "body": marker + "\nhi"}))
+        self.assertFalse(self.ns["is_ours"]({"user": {"login": "github-actions[bot]", "type": "Bot"}, "body": "quoted:\n" + marker}))
+
+    def test_main_skips_stale_head_sha_run(self):
+        tmp = tempfile.mkdtemp(prefix="floodproofs-stale-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        ev_path = os.path.join(tmp, "event.json")
+        ev = {
+            "action": "completed",
+            "workflow_run": {
+                "id": 99, "event": "pull_request", "conclusion": "cancelled",
+                "head_sha": "1" * 40, "head_branch": "submit/x",
+                "head_repository": {"owner": {"login": "author"}},
+                "pull_requests": [{"number": 6}],
+            },
+        }
+        with open(ev_path, "w", encoding="utf-8") as fh:
+            json.dump(ev, fh)
+        posted = []
+        def fake_req(method, path, data=None, raw=False):
+            if method == "GET" and path == "/repos/o/r/pulls/6":
+                return {"number": 6, "head": {"sha": "2" * 40}}
+            posted.append((method, path))
+            return []
+        env = {"GITHUB_REPOSITORY": "o/r", "GITHUB_EVENT_PATH": ev_path}
+        with mock.patch("builtins.print") as out:
+            rc = self.ns["main"](env, request=fake_req)
+        self.assertEqual(rc, 0)
+        self.assertEqual(posted, [])
+        self.assertIn("superseded", out.call_args[0][0])
+
+    def test_redirect_ssrf_and_nested_json_recursion_safety(self):
+        safe = self.ns["_safe_redirect_url"]
+        self.assertTrue(safe("https://objects.githubusercontent.com/artifact.zip"))
+        self.assertFalse(safe("http://objects.githubusercontent.com/artifact.zip"))
+        self.assertFalse(safe("https://127.0.0.1/artifact.zip"))
+        self.assertFalse(safe("https://169.254.169.254/latest/meta-data"))
+        self.assertFalse(safe("https://localhost/artifact.zip"))
+        self.assertFalse(safe("https://host.internal/artifact.zip"))
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("lean-report.json", "[" * 20000 + "]" * 20000)
+        data = self.ns["collect"](
+            [{"name": "lean-report-my-slug", "size_in_bytes": len(buf.getvalue())}],
+            lambda art: buf.getvalue(),
+        )
+        self.assertIsNone(data["lean"]["my-slug"])
+        self.assertEqual(self.ns["cell"]("a   @b   c"), "a b c")
+        self.assertIsNone(self.ns["wanted"]("lean-report-my-slug\n"))
+        with self.assertRaises(ValueError):
+            self.ns["download"]({"archive_download_url": "https://api.github.com/repos/other/repo/actions/artifacts/1/zip"}, repo="o/r")
 
 
 if __name__ == "__main__":

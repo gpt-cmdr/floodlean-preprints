@@ -322,9 +322,12 @@ def screening_notes(texts: dict, rep: Report) -> None:
     spec.loader.exec_module(module)
     schema = module.load_schema()
     for rel in records:
+        if not module.NAME_RE.match(os.path.basename(rel)):
+            rep.note("screening-record", rel, "Screening record file name should follow <round>-<family>.json (e.g. 1-claude.json).",
+                     fix="Rename to <round>-<family>.json if this is a new screening record.")
         try:
             errors = module.validate_record(json.loads(texts[rel]), schema)
-        except ValueError:
+        except (ValueError, RecursionError):
             errors = ["not valid JSON"]
         if errors:
             rep.note("screening-record", rel, "This screening record does not match screening.schema.json: %s." % "; ".join(errors[:3]),
@@ -404,7 +407,7 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
         meta = json.loads(raw)
         if not isinstance(meta, dict):
             raise ValueError("it must be a JSON object")
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         rep.note("malformed", where, "Ignored, because it could not be read: %s." % exc, fix="Correct the JSON.")
         return {}
 

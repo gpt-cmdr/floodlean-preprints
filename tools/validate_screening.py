@@ -26,8 +26,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_PATH = os.path.join(REPO, "publishing", "schemas", "screening.schema.json")
-COMMIT_RE = re.compile(r"[0-9a-f]{40}$")
-NAME_RE = re.compile(r"[1-9][0-9]{0,2}-[a-z0-9][a-z0-9._-]{0,62}\.json$")
+COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
+NAME_RE = re.compile(r"[1-9][0-9]{0,2}-[a-z0-9][a-z0-9._-]{0,62}\.json\Z")
 MAX_BYTES = 512 * 1024
 
 
@@ -61,9 +61,16 @@ def _check_object(obj, spec: dict, where: str, errors: list) -> None:
     if "enum" in spec and obj not in spec["enum"]:
         errors.append("%s: must be one of %s" % (where, ", ".join(json.dumps(e) for e in spec["enum"])))
     if isinstance(obj, str):
-        if "pattern" in spec and not re.search(spec["pattern"], obj):
-            errors.append("%s: does not match %s" % (where, spec["pattern"]))
-        if len(obj) < spec.get("minLength", 0):
+        if "pattern" in spec:
+            pat = spec["pattern"]
+            if pat.startswith("^") and pat.endswith("$"):
+                matched = re.fullmatch(pat[1:-1], obj) is not None
+            else:
+                matched = re.search(pat, obj) is not None
+            if not matched:
+                errors.append("%s: does not match %s" % (where, pat))
+        min_len = spec.get("minLength", 0)
+        if len(obj) < min_len or (min_len >= 1 and not obj.strip()):
             errors.append("%s: must not be empty" % where)
         if "maxLength" in spec and len(obj) > spec["maxLength"]:
             errors.append("%s: longer than %d characters" % (where, spec["maxLength"]))
@@ -103,8 +110,13 @@ def validate_record(record, schema: dict | None = None) -> list[str]:
             errors.append("commit: must be a full 40-character lower-case hex commit")
     findings = record.get("findings") if isinstance(record.get("findings"), list) else []
     blockers = [f for f in findings if isinstance(f, dict) and f.get("severity") == "BLOCKER"]
-    if record.get("decision") == "POST" and blockers:
+    decision = record.get("decision")
+    if decision == "POST" and blockers:
         errors.append("decision: POST needs zero BLOCKER findings (found %d)" % len(blockers))
+    if decision == "POST" and record.get("on_topic") is False:
+        errors.append("on_topic: POST requires on_topic to be true")
+    if decision == "FIX" and not blockers:
+        errors.append("decision: FIX requires at least one BLOCKER finding")
     for i, f in enumerate(findings):
         if isinstance(f, dict) and f.get("severity") == "BLOCKER" and not str(f.get("fix") or "").strip():
             errors.append("findings[%d].fix: every BLOCKER needs a concrete fix an agent can carry out" % i)
@@ -121,7 +133,7 @@ def validate_file(path: str, schema: dict | None = None) -> tuple[list[str], lis
             return ["file is larger than %d bytes" % MAX_BYTES], notes
         with open(path, encoding="utf-8") as fh:
             record = json.load(fh)
-    except (OSError, UnicodeDecodeError, ValueError) as exc:
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as exc:
         return ["not readable JSON (%s)" % type(exc).__name__], notes
     return validate_record(record, schema), notes
 
