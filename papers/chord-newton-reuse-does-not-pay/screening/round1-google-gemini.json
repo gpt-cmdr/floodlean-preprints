@@ -1,0 +1,70 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "c02d5909b8b8a8443b9df9de78ecc58fcbbeccae",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "At the default setting (rho_max = 0.35), all six logged cases ran slower than full Newton, at 0.74x to 0.97x of its speed (manuscript.md:5, 29-34).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "At rho_max = 0.35, reuse increased factorizations by up to 22% on advancing wet-front cases (+16% and +22%) and saved 7% to 11% on rain cases (manuscript.md:29-34, 38).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "At rho_max = 0.35, solves grew by 1.42x to 1.60x across all six logged cases, exceeding the 1.4x limit set in an internal design note for dropping the method (manuscript.md:11, 38).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "partly"
+    },
+    {
+      "claim": "Over all 15 logged runs (rho_max in 0.10 to 0.50), chord-Newton ran at 0.73x to 1.07x of full Newton; only two runs beat full Newton (by 2% and 7%, within run-to-run timing spread, with only 1 or 2 reuses), and the best factorization saving was 16% at rho_max = 0.50 while still slower (manuscript.md:44-54).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across all 15 logged runs, water surfaces agreed to within 3.6e-13 ft (max 3.553e-13 ft), stored volume agreed to within 1e-14 relative difference (max 9.843e-15), and every run logged deterministic=true across its five repeats (manuscript.md:5, 58).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "yes"
+    },
+    {
+      "claim": "Full Newton already needs fewer than four solves per step on average across the tested 12-step cases (manuscript.md:66).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "yes"
+    },
+    {
+      "claim": "On a 30x30 wet case at rho_max = 0.35, solves stayed under 1.4x (47 to 62, 1.32x) with speed 0.88x; without the guard, the 30x30 wetting test cycled between two states until hitting the 20-iteration limit (manuscript.md:38, 79-80).",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    },
+    {
+      "claim": "A related Lean proof pack (domains/faer_direct_accel) proves for a stated model that two iterates accepted by the same residual test must lie close together (manuscript.md:60).",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-matches-text",
+      "file": "manuscript.md",
+      "line": 27,
+      "problem": "Both result tables (manuscript.md:27 and 42) label the timing column 'Median step, s', whereas the CSV columns are named 'newton_s' and 'chord_s' alongside 'reps=5' and 12-step totals ('factored', 'reused', 'solves'), and Setup (manuscript.md:21) only states '5 runs of each method, interleaved. Medians are reported.' Neither the logs nor Setup establishes whether 'newton_s'/'chord_s' are seconds per step or total seconds for the 12-step run; if they are 12-step run totals, the column header misstates the unit by 12x (the dimensionless 'Speed vs Newton' ratios are unaffected).",
+      "fix": "Confirm what 'newton_s' and 'chord_s' record in the benchmark harness; if they are total wall-clock times for the 12-step run, rename the column header on lines 27 and 42 to 'Median run, s' (or 'Median 12-step run, s'), or else state explicitly in Setup (line 21) that the logged values are per-step times."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "These timings come from one unreleased experimental build of a single 2D diffusion-wave solver on one synthetic channel problem run single-threaded on a shared desktop, so they do not show that chord-Newton fails in general, on real HEC-RAS models, on full shallow-water solvers, or on other hardware. Because the ordering change, chord-Newton implementation, and benchmark harness are not yet public, the measurements cannot yet be independently reproduced.",
+  "not_checked": [
+    "Unreleased solver changes (size-based matrix ordering, chord-Newton reuse rule, guard, and benchmark harness), so independent reproducibility, run interleaving, whether 'newton_s'/'chord_s' are 12-step run totals or per-step times, and whether 'deterministic=true' checks bitwise equality could not be verified.",
+    "External repository links and commit: ras-commander-fast-unsteady commit 30b0549bcb731029b0a2709cf08bed12d15b047f, faer 0.24.401 build details, and the external Lean proof pack gpt-cmdr/floodlean/tree/main/domains/faer_direct_accel (no network or repository access).",
+    "Live DOI/citation resolution for Casulli (2009), DOI 10.1002/fld.1896 (no network access; bibliographic fields match the known paper).",
+    "Non-public internal design note predictions (65%-72% fewer factorizations, 0.2-0.5 extra inner iterations, 1.4x drop limit) and the two unlogged 30x30 results explicitly reported from author notes only.",
+    "Desktop hardware specifications and background processor load (25%-35%) reported in Setup.",
+    "Author consent and human review sign-off, as metadata.json sets authors[0].consent and self_check.read_by_author to null.",
+    "Raw repository files on disk outside packet.md (note: SHA256SUMS.txt hashes matched the LF-terminated CSV text embedded in packet.md)."
+  ]
+}

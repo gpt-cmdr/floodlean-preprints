@@ -1,0 +1,107 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "chord-newton-reuse-does-not-pay",
+  "type": "refutation",
+  "title": "Reusing a Cholesky factor inside the inner Newton loop does not pay in a 2D diffusion-wave solver",
+  "abstract": "Reusing the previous Cholesky factor (chord-Newton) inside the inner loop of a semi-implicit 2D diffusion-wave solver did not save time. Water surfaces differed from full Newton by at most 3.6e-13 ft across the logged runs. At the default setting all six logged cases ran slower than full Newton, at 0.74x to 0.97x of its speed, and inner iterations grew by 1.42x to 1.60x.",
+  "plain_summary": "We tried to speed up a 2D flood solver by reusing an expensive matrix factorization instead of recomputing it. Water levels matched to within 3.6e-13 ft, but the extra iterations cost more than the reuse saved.",
+  "does_not_show": "That chord-Newton fails in general. Only one solver and one synthetic problem were tested, on one shared computer, and no real HEC-RAS model was run.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "0009-0009-3288-8204",
+      "affiliation": "CLB Engineering Corporation",
+      "github": "gpt-cmdr",
+      "roles": [
+        "conceptualization",
+        "software",
+        "investigation"
+      ],
+      "consent": null
+    }
+  ],
+  "conflicts": "The author maintains the solver that was tested and FloodLean itself.",
+  "topics": [
+    "2d-diffusion-wave",
+    "sparse-solvers",
+    "newton-methods"
+  ],
+  "engines": [
+    {
+      "name": "ras-commander-fast-unsteady",
+      "version": "0.1.1-exp",
+      "commit": "30b0549bcb731029b0a2709cf08bed12d15b047f",
+      "maintainer_contact": "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/issues"
+    }
+  ],
+  "lean": {
+    "answer": "does-not-fit",
+    "reason": "The main claim is about measured running time. A related Lean pack, domains/faer_direct_accel in gpt-cmdr/floodlean, bounds the distance between two answers under a condition we have not checked for these runs.",
+    "suggested_first_theorem": null
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "With the default setting, all six logged cases ran slower than full Newton, at 0.74× to 0.97× of its speed.",
+      "evidence": [
+        "logs/chord_kill_test_rho035.csv"
+      ],
+      "does_not_show": "Timings on another machine or on real models."
+    },
+    {
+      "id": "C02",
+      "quote": "Inner iterations grew by 1.42× to 1.60× in all six cases, which is past the 1.4× limit set for dropping the method.",
+      "evidence": [
+        "logs/chord_kill_test_rho035.csv"
+      ],
+      "does_not_show": "That every size passes the limit: a 30 x 30 case with no kept log stayed under it at 1.33x. The design note that set the limit is not public."
+    },
+    {
+      "id": "C03",
+      "quote": "Over all 15 logged runs, chord-Newton ran at 0.73× to 1.07× the speed of full Newton.",
+      "evidence": [
+        "logs/chord_kill_test_rho035.csv",
+        "logs/chord_kill_test_rho_sweep.csv"
+      ],
+      "does_not_show": "Settings of rho_max outside 0.10 to 0.50."
+    },
+    {
+      "id": "C04",
+      "quote": "The largest difference in water surface was 3.6e-13 ft, and stored volume agreed to within 1e-14 of its value.",
+      "evidence": [
+        "logs/chord_kill_test_rho035.csv",
+        "logs/chord_kill_test_rho_sweep.csv"
+      ],
+      "does_not_show": "Agreement with measured water levels or with another solver."
+    }
+  ],
+  "rerun": null,
+  "self_check": {
+    "checked": [
+      "every table value is computed from the two logs",
+      "claim quotes match the text",
+      "the one reference has a DOI"
+    ],
+    "unsure": [
+      "The explanation of why it fails is reasoning, not measurement.",
+      "The 30 x 30 results have no log and are marked as such."
+    ],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "AI tools were used to build the test, run it and write this note.",
+    "builder_families": [
+      "anthropic-claude"
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}

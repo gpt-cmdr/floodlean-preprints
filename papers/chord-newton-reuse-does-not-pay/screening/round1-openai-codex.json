@@ -1,0 +1,84 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "c02d5909b8b8a8443b9df9de78ecc58fcbbeccae",
+  "model_family": "openai-codex",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "At rho_max = 0.35, all six logged cases were slower by median step time. The Newton-to-chord median ratios in table order round to 0.78×, 0.74×, 0.97×, 0.96×, 0.87× and 0.91×.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1–6",
+      "supported": "yes"
+    },
+    {
+      "claim": "At the default setting, factorizations rose 15.56% and 22.22% in the two wet cases and fell 6.98–11.36% in the rain cases. The six solve ratios were 1.4468×, 1.5106×, 1.4222×, 1.5455×, 1.5455× and 1.6047×, all above 1.4×.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1–6",
+      "supported": "yes"
+    },
+    {
+      "claim": "The default cases crossed the design note's 1.4× cutoff for inner iterations. The CSVs establish the total solve ratios, and the design threshold and equivalence of the counters are reported without direct evidence.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1–6",
+      "supported": "partly"
+    },
+    {
+      "claim": "Across the 15 logged comparisons the speed range was 0.73–1.07×. The only two favorable medians were the 100×100 wet cases at rho_max 0.10 and 0.20, with 2.40% and 6.57% higher median speed and one and two reported reuses. The Newton timing spans were 9.17% and 61.02% of their medians. The greatest factorization reduction was 7/44 = 15.91% in the two rho_max 0.50 rain cases, whose speed ratios were 0.92× and 0.95×.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1–6, logs/chord_kill_test_rho_sweep.csv:1–9 (wins: 1 and 4, speed minimum: 7, best factorization savings: 8–9)",
+      "supported": "yes"
+    },
+    {
+      "claim": "The log fields give a maximum absolute water-surface difference of 3.553e-13 ft, a maximum relative volume difference of 9.843e-15, and deterministic=true for all 15 rows, each labeled as five repeats.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1–6, logs/chord_kill_test_rho_sweep.csv:1–9 (water-surface maximum: default line 6, relative volume maximum: sweep line 9)",
+      "supported": "yes"
+    },
+    {
+      "claim": "For the logged 12-step comparisons Newton averaged fewer than four solves per step, from 43/12 to 47/12.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1–6, logs/chord_kill_test_rho_sweep.csv:1–9",
+      "supported": "yes"
+    },
+    {
+      "claim": "The linked Lean pack proves a closeness bound under a stated model. The manuscript also says it guarantees that the tested answers will match.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    },
+    {
+      "claim": "An unlogged default 30×30 wet case reportedly ran at 0.88× and used 62 versus 47 solves, which would give 1.32×. A separate unlogged unguarded run reportedly alternated between two states until its 20-iteration limit.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "formal-claim-exceeds-evidence",
+      "file": "manuscript.md",
+      "line": 60,
+      "problem": "The text turns a described conditional closeness result into a guarantee that the tested answers will match. A shared stopping test establishes a common residual criterion. Agreement of the accepted states requires a quantitative bound and evidence that its hypotheses hold for these runs. The packet contains no theorem statement. The same inference appears at manuscript.md:19 and in the Lean explanation at metadata.json:41.",
+      "fix": "State at manuscript.md:19 that both methods used the same residual threshold. Replace the proof guarantee with the measured discrepancies, and describe the link in the manuscript and metadata as related work. To claim a formal bound for these runs, supply the exact theorem and state its bound, hypotheses, and their verified connection to the benchmark."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-evidence",
+      "file": "manuscript.md",
+      "line": 38,
+      "problem": "The text uses the total solve ratios to conclude that a cutoff defined for inner iterations was exceeded. There is no logged inner-iteration counter or definition tying the quantities together. In each wet CSV row, Newton has two more solves than factorizations, and chord-Newton has two more solves than factorizations plus reuse events.",
+      "fix": "Report the 1.42–1.60× totals as solve ratios in manuscript.md:38 and metadata.json:55. Remove the claim that the inner-iteration cutoff was crossed, or define the counters, explain the two-solve differences, and show the iteration ratios directly. Apply the same distinction to the unlogged comparison at manuscript.md:79."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "table-precision",
+      "file": "manuscript.md",
+      "line": 51,
+      "problem": "The chord medians at lines 51 and 52 are exactly on rounding boundaries at the displayed CSV precision. The CSVs print 1.4215 s and 3.0425 s, and the table prints 1.421 s and 3.042 s. The derived speed ratios agree with the table.",
+      "fix": "Print both medians to the four decimal places supplied by the CSVs, or document the rounding convention and source precision."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "The benchmark covers one solver build on one synthetic problem and one shared workstation. It establishes neither field accuracy nor performance on real flood models or other solver configurations.",
+  "not_checked": [
+    "No Lean files or report were supplied. The linked pack, theorem statement, hypotheses, joint satisfiability, and applicability to the benchmark could not be checked.",
+    "The Casulli citation and DOI, public code links, and dependency details could not be verified offline.",
+    "The experimental code, unpublished design note, and two unlogged 30×30 tests were unavailable. The run procedure, machine conditions, counter definitions, and reported design targets could not be verified independently.",
+    "Only aggregate log rows were supplied. The original five timings per method, water-surface and volume arrays, and bitwise repeat comparisons could not be checked directly. The two listed checksums match the CSV bytes reconstructed from the packet with LF line endings and one final newline. The repository commit and the external provenance of the logs were not independently verified.",
+    "Authorship, consent, and originality could not be independently verified from the packet."
+  ]
+}

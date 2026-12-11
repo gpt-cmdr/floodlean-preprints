@@ -1,0 +1,63 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "e9e2392e2e5515c2d02e067c432eb41d9e0bbdf4",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "At the default setting (rho_max = 0.35), all six logged cases ran slower than full Newton, at 0.74x to 0.97x of its speed.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "At the default setting (rho_max = 0.35), inner iterations (factored + reused) grew by 1.42x to 1.60x across all six logged cases.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "At the default setting (rho_max = 0.35), factor reuse increased factorizations on advancing wet-front cases by up to 22% (+16% and +22%) and reduced them on all-wet rain cases by 7% to 11%.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across all 15 logged runs (rho_max from 0.10 to 0.50), chord-Newton ran at 0.73x to 1.07x of full Newton speed; only two runs beat full Newton (by 2% and 7%, with 1 or 2 reuses, smaller than the run-to-run timing spread); and the largest factorization saving was 16% at rho_max = 0.50, which was still slower (0.92x and 0.95x).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6, logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across all 15 logged runs, the largest water-surface difference was 3.6e-13 ft (exact max 3.553e-13 ft), stored volume agreed within 1e-14 relative error (exact max 9.843e-15), and repeating each run five times produced identical water surfaces at every step.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6, logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "partly"
+    },
+    {
+      "claim": "An internal pre-test design note predicted 65% to 72% fewer factorizations at 0.2 to 0.5 extra inner iterations and set a 1.4x inner-iteration growth threshold for dropping the method.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    },
+    {
+      "claim": "In two unlogged 30x30 wet-grid runs, the default setting gave 46 -> 47 factorizations, 46 -> 61 (1.33x) inner iterations, and 0.88x speed, while disabling the guard caused oscillation between two states up to the 20-iteration limit.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "internal-consistency",
+      "file": "metadata.json",
+      "line": 59,
+      "problem": "Claim C02's does_not_show states that the unlogged 30 x 30 case stayed under the 1.4x limit at '1.32x', which contradicts manuscript.md:80 ('inner iterations 46 -> 61 (1.33x)') and the rounded ratio 61 / 46 = 1.3261 -> 1.33x.",
+      "fix": "In metadata.json line 59, change '1.32x' to '1.33x' to match manuscript.md line 80 and 61/46 rounded to two decimal places."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "This study does not show that chord-Newton fails in general, on real HEC-RAS models, on full shallow-water solvers, on meshes above 250,000 cells, or with multiple threads; it only reports single-threaded timings for one unreleased experimental build on a 12-step synthetic channel on one shared Windows desktop. Exact reproduction is not currently possible because the chord-Newton and matrix-ordering code changes are unreleased, and the pre-test design note and two 30x30 results have no supplied logs.",
+  "not_checked": [
+    "External URLs and DOI (no network access): Casulli (2009) DOI 10.1002/fld.1896, ras-commander-fast-unsteady commit 30b0549bcb731029b0a2709cf08bed12d15b047f, faer 0.24.401, ORCID 0009-0009-3288-8204, and the external Lean theorem two_iterate_root_distance_bound in gpt-cmdr/floodlean.",
+    "Solver and benchmark implementation (not supplied and repository not browsed): reuse rule, guard behavior, stopping criterion, matrix ordering switch, single-thread execution, interleaved 5-rep timing harness, whether deterministic=true verifies water surfaces at every time step rather than only the final step, and whether the +2 solves offset in wet cases comes from local corrections in a separate solver.",
+    "Unlogged and non-public items explicitly disclosed as absent: the internal pre-test design note (predictions and 1.4x threshold) and the two 30x30 wet-grid runs.",
+    "Individual per-repetition timings and machine CPU load (25% to 35% background load on an 8-core Intel Windows 11 desktop): the CSVs report only min/med/max over reps=5.",
+    "Standalone CSV files on disk outside packet.md: SHA256SUMS.txt matched the CSV text extracted from packet.md using LF line endings, but separate files on disk were not read."
+  ]
+}

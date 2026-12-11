@@ -1,0 +1,87 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "e9e2392e2e5515c2d02e067c432eb41d9e0bbdf4",
+  "model_family": "openai-codex",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "All six default comparisons had slower chord-Newton median times. Dividing the Newton median by the chord median gives 0.73929× to 0.97106×, reported as 0.74× to 0.97×.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "At the default setting, wet-case factorizations increased by 15.56% and 22.22%, and rain-case factorizations fell by 6.98% to 11.36%. Adding fresh and reused solves gives iteration ratios from 1.42222× to 1.60465×, all above the stated 1.4× cutoff.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; manuscript.md:11",
+      "supported": "yes"
+    },
+    {
+      "claim": "The 15 logged comparisons ranged from 0.72662× to 1.06573×. The two median speedups were 2.40% and 6.57%, with one and two reuses and overlapping min–max timing ranges. The largest factorization saving was 7 of 44, or 15.91%, in two slower rain comparisons at a reuse limit of 0.50.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "yes"
+    },
+    {
+      "claim": "The logs report maximum water-surface and relative stored-volume differences of 3.553e-13 ft and 9.843e-15, consistent with the posted bounds. All 15 rows report five repetitions and a true determinism flag. Per-step surfaces and the definition of the flag are unavailable to verify the precise repeatability claim.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "partly"
+    },
+    {
+      "claim": "A design note written before testing predicted 65% to 72% fewer factorizations, predicted at most 0.2 to 0.5 extra inner iterations, and set the 1.4× cutoff.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    },
+    {
+      "claim": "The unlogged 30 × 30 default wet case had 46 to 47 factorizations, 46 to 61 inner iterations, and ran at 0.88× baseline speed. The stated iteration counts imply 61/46 = 1.32609×, which rounds to 1.33×.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    },
+    {
+      "claim": "In the unlogged 30 × 30 wetting test, chord-Newton without the guard alternated between two states and hit the 20-iteration cap.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    },
+    {
+      "claim": "The cited external Lean theorem bounds the separation of two residual-qualified iterates when residual size bounds distance to the root from below. The manuscript leaves that condition unverified for the tested runs.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "named-author-consent",
+      "file": "metadata.json",
+      "line": 22,
+      "problem": "A named author is listed at line 13, but the consent field is null and the packet supplies no other consent record.",
+      "fix": "Record the named author's explicit agreement to authorship and posting in the consent field or link a written confirmation before resubmission."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "internal-contradiction",
+      "file": "metadata.json",
+      "line": 59,
+      "problem": "The metadata gives 1.32× for the unlogged 30 × 30 case, whereas manuscript.md:80 gives 46 → 61 iterations and 1.33×. The stated counts yield 1.32609×, which rounds to 1.33× at two decimal places.",
+      "fix": "Use 1.33× consistently if the stated counts are correct, and retain the disclosure that no log was kept."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-evidence",
+      "file": "metadata.json",
+      "line": 6,
+      "problem": "The abstract says the methods gave the same answers. The CSVs report nonzero differences, including 3.553e-13 ft in logs/chord_kill_test_rho035.csv:6. The plain summary at line 7 also leaves the agreement unqualified.",
+      "fix": "Quantify numerical agreement in both summaries, for example by saying that water surfaces differed by at most 3.6e-13 ft across the logged comparisons."
+    }
+  ],
+  "lean_in_words": [
+    "The packet supplies no theorem statement or Lean report. In the manuscript's paraphrase of two_iterate_root_distance_bound, two candidate answers with small residuals are close if the residual gives a positive lower bound proportional to distance from a common root. The precise hypotheses, their joint satisfiability, and their applicability to this solver cannot be checked here."
+  ],
+  "does_not_show": "The comparison covers one synthetic problem on one shared machine. It establishes neither real-model accuracy nor a general performance or convergence guarantee for chord-Newton.",
+  "not_checked": [
+    "External sources, including whether the cited Casulli DOI resolves to the listed paper and whether that paper supports the solver attribution at manuscript.md:9.",
+    "The actual external Lean source, exact statement, proof, axioms, hypotheses, and replay. No Lean files or report were supplied.",
+    "The cited base commit, exact tested build, unpublished ordering and chord-Newton changes, execution environment, interleaving, or an independent rerun.",
+    "Original CSV bytes, SHA256 checksums, commit contents, and an independent replay of the attached automatic check results.",
+    "Per-repetition timing samples, per-step water surfaces, unrounded volume values, and the determinism check behind the row summaries.",
+    "The private design note and its date, source notes for either unlogged result, and external confirmation of authorship, consent, or log provenance."
+  ]
+}
