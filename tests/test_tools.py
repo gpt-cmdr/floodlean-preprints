@@ -271,7 +271,7 @@ class LeanReplay(Base):
             label, report = self.label({"lean/A.lean": bad + "\n"})
             self.assertEqual(label, "supplied", bad)
             self.assertTrue(report["problems"], bad)
-            self.assertFalse([p for p in report["problems"] if "could not be read" in p], bad)
+            self.assertFalse(report["tool_failure"], bad)
 
     def test_kernel_bypass_is_caught(self):
         bad = ("import Lean\nopen Lean Elab Command\nset_option debug.skipKernelTC true\n"

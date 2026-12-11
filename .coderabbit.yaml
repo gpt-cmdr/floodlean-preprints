@@ -1,0 +1,7 @@
+# Submissions are screened under SCREENING.md. Other review bots must not comment on them or edit an author's text.
+reviews:
+  auto_review:
+    enabled: false
+  high_level_summary: false
+  review_status: false
+  poem: false

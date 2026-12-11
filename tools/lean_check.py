@@ -12,7 +12,8 @@ Steps: (1) compile each file, (2) re-check the result with Lean's separate kerne
 
 Label rule: "Lean compiles" needs every file compiled and re-checked, at least one theorem, and nothing but
 Lean's three standard axioms. Anything else is "Lean supplied". Neither label says the statement means what
-the write-up claims. Exit code 0 whenever the check itself ran; the label carries the result.
+the write-up claims. Exit code 0 whenever the check itself ran; the label carries the result. Exit code 2 means
+our own tool failed, which says nothing about the proof.
 """
 
 from __future__ import annotations
@@ -102,13 +103,16 @@ def lean_path(out: str) -> str:
 def run(cmd: list[str], out: str, cwd: str, sandbox: bool, writable: bool) -> tuple[int, str]:
     env = {k: v for k, v in os.environ.items() if k.upper() in ("PATH", "SYSTEMROOT", "TEMP", "TMP")}
     env["LEAN_PATH"] = lean_path(out)
+    # `leanchecker` and the audit both start `lean` by name, so the toolchain must be on PATH inside the sandbox too.
+    tool_bin = os.path.dirname(cmd[0])
+    env["PATH"] = tool_bin + os.pathsep + env.get("PATH", "")
     if sandbox:
         bwrap = shutil.which("bwrap")
         if not bwrap:
             raise SystemExit("--sandbox needs bubblewrap (bwrap)")
         cmd = [bwrap, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
                "--ro-bind", REPO, REPO, "--ro-bind", cwd, cwd, "--bind" if writable else "--ro-bind", out, out,
-               "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "PATH", "/usr/bin:/bin",
+               "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "PATH", tool_bin + ":/usr/bin:/bin",
                "--setenv", "HOME", "/tmp", "--setenv", "LEAN_PATH", env["LEAN_PATH"], "--chdir", cwd, "--"] + cmd
     try:
         p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT)
@@ -142,7 +146,8 @@ def check(folder: str, sandbox: bool) -> dict:
                 files[module_of(os.path.relpath(full, root))] = full
     with open(os.path.join(REPO, "lean", "lean-toolchain"), encoding="utf-8") as fh:
         toolchain = fh.read().strip()
-    report = {"schema": "floodlean-lean-report/1", "toolchain": toolchain, "label": "none", "files": [], "theorems": [], "problems": []}
+    report = {"schema": "floodlean-lean-report/1", "toolchain": toolchain, "label": "none", "files": [], "theorems": [], "problems": [],
+              "tool_failure": False}
     if not files:
         return report
     report["label"] = "supplied"
@@ -181,7 +186,8 @@ def check(folder: str, sandbox: bool) -> dict:
             except ValueError:
                 audit = {}
             if audit.get("schema") != "floodlean-lean-audit/1":
-                report["problems"].append("the theorem list could not be read: " + log[-500:])
+                report["tool_failure"] = True
+                report["problems"].append("our tool could not list the theorems, so this result is not about the proof: " + log[-500:])
             for item in audit.get("items", []):
                 item["line"], item["as_written"] = as_written(files[item["module"]], item["name"])
                 item["file"] = "lean/" + item.pop("module").replace(".", "/") + ".lean"
@@ -223,6 +229,7 @@ def main(argv=None) -> int:
     ap.add_argument("folder")
     ap.add_argument("--sandbox", action="store_true", help="required for work you did not write")
     ap.add_argument("--json", metavar="FILE")
+    ap.add_argument("--expect", choices=("compiles", "supplied"), help="fail unless this is the label (used to test this tool)")
     args = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -235,7 +242,9 @@ def main(argv=None) -> int:
     if args.json:
         with open(args.json, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(report, fh, indent=2, ensure_ascii=False)
-    return 0
+    if report["tool_failure"]:
+        return 2
+    return 1 if args.expect and report["label"] != args.expect else 0
 
 
 if __name__ == "__main__":
