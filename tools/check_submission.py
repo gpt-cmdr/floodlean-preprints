@@ -19,6 +19,7 @@ Nothing in a submission is ever executed here.
 from __future__ import annotations
 
 import argparse
+import bisect
 import hashlib
 import importlib.util
 import json
@@ -27,6 +28,7 @@ import re
 import struct
 import subprocess
 import sys
+import urllib.parse
 import zlib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67,8 +69,12 @@ PRIVATE_HOST_RE = re.compile(
     r"(?:^|\.)(?:localhost|local|lan|internal|intranet|corp|home|private|localdomain|arpa|test|invalid|example|nip\.io|sslip\.io|ts\.net)$")
 LOCAL_PATH_RE = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\|/|~|\.{1,2}[\\/]|file:)", re.I)
 CREDENTIAL_PARAM_RE = re.compile(
-    r"[?&#](?:token|access_token|private_token|auth_token|api_key|apikey|client_secret|password|passwd|secret|key|sig|signature|auth|x-amz-signature|x-amz-security-token|x-amz-credential)=",
+    r"[?&#](?:token|access[-_]?token|private[-_]?token|auth[-_]?token|api[-_]?key|client[-_]?secret|password|passwd|secret|key|sig|signature|auth|x[-_]?amz[-_]?signature|x[-_]?amz[-_]?security[-_]?token|x[-_]?amz[-_]?credential)=",
     re.I)
+CREDENTIAL_PARAM_NAME_RE = re.compile(
+    r"(?:token|access[-_]?token|private[-_]?token|auth[-_]?token|api[-_]?key|client[-_]?secret|password|passwd|secret|key|sig|signature|auth|x[-_]?amz[-_]?signature|x[-_]?amz[-_]?security[-_]?token|x[-_]?amz[-_]?credential)$",
+    re.I)
+EMBEDDED_LINK_RE = re.compile(r"(?:[A-Za-z][A-Za-z0-9+.-]*://|[\w.-]+@[\w.-]+:)[^\s\"'<>`]+")
 CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 REGULATORY_RE = re.compile(
     r"\b(?:FEMA|USACE|Corps of Engineers|NOAA|USGS|EPA|regulator[sy]?)\b[^.\n]{0,60}"
@@ -503,7 +509,7 @@ def link_problem(value: str) -> tuple[str, str] | None:
         return "private", "it points at a numeric address, not a public host name"
     if ":" in authority:
         host_part, port_part = authority.rsplit(":", 1)
-        if not port_part.isdigit() or not (1 <= int(port_part) <= 65535):
+        if not re.fullmatch(r"[0-9]{1,5}", port_part) or not (1 <= int(port_part) <= 65535):
             return "private", "it carries an invalid port or hidden credential"
         host = host_part.lower()
     else:
@@ -512,11 +518,29 @@ def link_problem(value: str) -> tuple[str, str] | None:
         return "private", "it points at a numeric address, not a public host name"
     if not HOST_RE.match(host) or PRIVATE_HOST_RE.search(host):
         return "private", "it points at a private or internal host"
-    if CREDENTIAL_PARAM_RE.search(v):
+    if has_credential_param(v):
         return "private", "it carries an access token"
     if re.search(r"\s", v):
         return "format", "it contains spaces"
     return None
+
+
+def has_credential_param(url: str) -> bool:
+    """True when query or fragment parameters carry a likely credential name, even percent-encoded."""
+    if CREDENTIAL_PARAM_RE.search(url):
+        return True
+    parsed = urllib.parse.urlsplit(url)
+    for part in (parsed.query, parsed.fragment):
+        if not part:
+            continue
+        for chunk in re.split(r"[&;]", part):
+            if "=" not in chunk:
+                continue
+            raw_name = chunk.split("=", 1)[0]
+            name = urllib.parse.unquote(raw_name).strip()
+            if CREDENTIAL_PARAM_NAME_RE.fullmatch(name):
+                return True
+    return False
 
 
 def software_repository(meta: dict) -> str:
@@ -577,7 +601,9 @@ def check_software(meta: dict, manuscript: str, rep: Report) -> None:
                  "Screeners will check that the project is open source." % licence[:40])
     for key in ("language", "test_command", "experimental_or_regulatory_scope"):
         if key in sw:
-            text(key)
+            val = text(key)
+            for embedded in EMBEDDED_LINK_RE.findall(val):
+                link("software." + key, embedded.rstrip(".,;)]"))
     for key in SOFTWARE_LINKS[1:]:
         if key in sw and sw[key] not in (None, "") and not isinstance(sw[key], str):
             rep.note("malformed", where, "software.%s must be a link; ignored." % key)
@@ -589,7 +615,7 @@ def check_software(meta: dict, manuscript: str, rep: Report) -> None:
             rep.note("malformed", where, "software.llm_assistance must be an object; ignored.")
         else:
             parts = llm.get("parts")
-            if parts is not None and (not isinstance(parts, list) or any(p not in LLM_PARTS for p in parts)):
+            if parts is not None and (not isinstance(parts, list) or any(not isinstance(p, str) or p not in LLM_PARTS for p in parts)):
                 rep.note("malformed", where, "software.llm_assistance.parts should list some of %s; ignored." % ", ".join(sorted(LLM_PARTS)))
             tools = llm.get("tools_used")
             if tools is not None and (not isinstance(tools, list) or not all(isinstance(t, str) for t in tools)):
@@ -615,9 +641,11 @@ def check_software(meta: dict, manuscript: str, rep: Report) -> None:
 
     scope = "\n".join(str(v) for v in (sw.get("experimental_or_regulatory_scope"), meta.get("abstract"),
                                        meta.get("plain_summary"), manuscript) if isinstance(v, str))
+    sentence_ends = [b.end() for b in SENTENCE_END_RE.finditer(scope)]
     for m in REGULATORY_RE.finditer(scope):
-        ends = [b.end() for b in SENTENCE_END_RE.finditer(scope, 0, m.start())]
-        if NEGATED_RE.search(scope[ends[-1] if ends else 0:m.end()]):
+        idx = bisect.bisect_right(sentence_ends, m.start())
+        sent_start = sentence_ends[idx - 1] if idx else 0
+        if NEGATED_RE.search(scope[sent_start:m.end()]):
             continue
         rep.note("regulatory-claim", where, "The text mentions regulatory approval, endorsement or a P.E. seal. "
                  "Screeners will check that it is accurate and linked to a public record.",

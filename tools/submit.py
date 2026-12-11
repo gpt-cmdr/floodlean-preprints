@@ -131,11 +131,11 @@ def software_lines(meta: dict) -> list[str]:
         return value.strip() if isinstance(value, str) and value.strip() and not cs.link_problem(value) else NOT_PROVIDED
 
     llm = sw.get("llm_assistance") if isinstance(sw.get("llm_assistance"), dict) else {}
-    parts = [p for p in llm.get("parts") or [] if p in cs.LLM_PARTS] if isinstance(llm.get("parts"), list) else []
+    parts = [p for p in llm.get("parts") or [] if isinstance(p, str) and p in cs.LLM_PARTS] if isinstance(llm.get("parts"), list) else []
     tools = [one_line(t, 60) for t in llm.get("tools_used") or [] if isinstance(t, str)] if isinstance(llm.get("tools_used"), list) else []
     if llm.get("used") is False:
         help_line = "None."
-    elif llm.get("used") or parts or tools:
+    elif llm.get("used") is True or parts or tools:
         help_line = "Yes" + (" (%s)" % ", ".join(parts) if parts else "") + (", with " + ", ".join(tools) if tools else "") + ". Welcome here."
     else:
         help_line = NOT_PROVIDED

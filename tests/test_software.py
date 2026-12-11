@@ -334,6 +334,43 @@ class SubmitTool(Base):
         }}))
         self.assertIn("regulatory-claim", {f["rule"] for f in rep_m4.findings})
 
+    def test_coderabbit_hardening_regressions(self):
+        # Non-ASCII superscript digit and giant port strings reject cleanly without ValueError
+        for bad_port in (
+            "https://github.com:\u00b2/org/repo",
+            "https://github.com:" + ("9" * 5000) + "/org/repo",
+            "https://github.com/org/repo?access%5Ftoken=abc123",
+            "https://github.com/org/repo?access-token=abc123",
+            "https://github.com/org/repo#api%2Dkey=abc123",
+        ):
+            self.assertIn("private-data", self.rules({"metadata.json": {"type": "software", "software": {"repository_url": bad_port}}}), bad_port)
+        # Embedded URLs in software text fields are screened; ordinary commands pass
+        self.assertIn(
+            "private-data",
+            self.rules({"metadata.json": {"type": "software", "software": {
+                "repository_url": REPO_URL,
+                "test_command": "curl https://github.com/org/repo?private_token=abc123",
+            }}}),
+        )
+        self.assertEqual(
+            self.rules({"metadata.json": {"type": "software", "software": {
+                "repository_url": REPO_URL,
+                "test_command": "cargo test --workspace",
+            }}}),
+            set(),
+        )
+        # Unhashable item in llm_assistance.parts does not crash check_folder or submit.pr_body
+        meta_parts = {"type": "software", "software": {"repository_url": REPO_URL, "llm_assistance": {"used": "false", "parts": [{}]}}}
+        rep_parts = cs.check_folder(self.folder({"metadata.json": meta_parts}))
+        self.assertFalse(rep_parts.blocked)
+        self.assertIn("malformed", {f["rule"] for f in rep_parts.findings})
+        body = submit.pr_body(meta_parts, rep_parts)
+        self.assertIn("**LLM assistance:** Not provided", body)
+        # Linear-time regulatory scan on many negated lines completes quickly without quadratic blowup
+        many_lines = "Not FEMA-approved.\n" * 5000
+        rep_perf = cs.check_folder(self.folder({"metadata.json": {"type": "software", "software": {"repository_url": REPO_URL}}, "manuscript.md": many_lines}))
+        self.assertNotIn("regulatory-claim", {f["rule"] for f in rep_perf.findings})
+
 
 class Documents(unittest.TestCase):
     def read(self, *parts):

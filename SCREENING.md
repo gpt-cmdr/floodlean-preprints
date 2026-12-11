@@ -39,7 +39,7 @@ Novelty, importance or elegance. Whether AI wrote it, including the code, docs o
 | Safety claim about a real, named dam, levee, community or forecast | Reframe it as a result about the method |
 | Possible security flaw | Not posted; report it privately, as [`SECURITY.md`](SECURITY.md) explains |
 | A maintainer's private or review comments without written consent | Not posted until consent is linked |
-| A repository link that is a local path, a private or internal server, or carries a token | Blocked by the automatic check; use the public `https://` address |
+| A repository link that is a local path, a private or internal server, or carries a token | Blocked by the automatic check for common host and query/fragment token patterns (not guaranteed to catch every token format — strip all credentials before submitting); use the public `https://` address |
 | A repository that is not public, or does not match the description | Returned until the link and the description agree |
 | A speed, accuracy or parity claim with no reproducible test or benchmark | Mark it unverified or experimental, or link the benchmark; then it can post |
 | Claims regulatory endorsement or a P.E. seal the software does not have | Remove the claim; then it can post |
