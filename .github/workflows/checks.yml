@@ -181,15 +181,8 @@ jobs:
           python3 -I -B tools/lean_check.py "$RUNNER_TEMP/bad" --sandbox --expect supplied
       - name: A proof cannot reach the network or write outside the sandbox
         run: |
-          mkdir -p "$RUNNER_TEMP/probe/lean"
-          cat > "$RUNNER_TEMP/probe/lean/A.lean" <<'L'
-          import Lean
-          run_cmd do
-            let net ← IO.Process.output { cmd := "curl", args := #["-sS", "-m", "5", "https://github.com"] }
-            if net.exitCode == 0 then throwError "the network is reachable"
-            let wrote ← (IO.FS.writeFile "/home/runner/work/_temp/escaped" "x" *> pure true) <|> pure false
-            if wrote then throwError "wrote outside the sandbox"
-          theorem t : True := trivial
-          L
+          cp -r tests/fixtures/probe "$RUNNER_TEMP/probe"
           python3 -I -B tools/lean_check.py "$RUNNER_TEMP/probe" --sandbox --expect compiles
-          test ! -e "$RUNNER_TEMP/escaped"
+          test ! -e "$RUNNER_TEMP/probe/lean/escaped.txt"
+      - name: The same probe does fail without the sandbox
+        run: python3 -I -B tools/lean_check.py "$RUNNER_TEMP/probe" --expect supplied
