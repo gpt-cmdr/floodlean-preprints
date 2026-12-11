@@ -1,0 +1,59 @@
+name: Submit open-source flood-science software
+description: Paste a public repository link. No git setup needed. LLM-assisted projects are welcome.
+title: "[software] "
+labels: ["submission", "software"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Built an open-source flood-science tool, with or without an LLM?** It is welcome as a first-class submission. Whether AI wrote the code, docs, or tests is never a strike against posting.
+
+        - **Humans:** fill in this form. The public repository link is the only required field; everything else is optional. A panel agent turns it into a pull request for you.
+        - **Coding agents:** you can skip this form and submit directly by pull request. Follow [AGENTS.md](https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/AGENTS.md) and run `python tools/submit.py init software <name>`.
+
+        This issue is **public**. Never paste a local path, a private or internal server, or a link that carries a token. For private data or a security problem, use **Security → Report a vulnerability** instead.
+  - type: input
+    id: repository_url
+    attributes:
+      label: Public repository URL
+      description: The public https:// address of the project.
+      placeholder: https://github.com/owner/project
+    validations:
+      required: true
+  - type: input
+    id: commit_or_tag
+    attributes:
+      label: Pinned release tag or commit
+      description: Reviewers read exactly this version. Optional, but recommended.
+      placeholder: v1.2.0, or a 40-character commit
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: The project's license (an SPDX identifier is ideal).
+      placeholder: MIT, Apache-2.0, GPL-3.0-only
+  - type: input
+    id: test_command
+    attributes:
+      label: Test command
+      description: How someone reproduces the tests.
+      placeholder: python -m pytest
+  - type: textarea
+    id: ai_assistance
+    attributes:
+      label: AI assistance
+      description: Which parts did AI help with (code, docs, tests, design, data, review, other), and which model families? Optional and never held against the submission.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Benchmarks, parity tests or Lean proofs (optional)
+      description: Public links to anything that backs speed, accuracy or parity claims. A claim without a reproducible test or benchmark will be marked unverified.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This software is experimental or research software. It does not claim FEMA, USACE or other regulatory endorsement, or a P.E. seal, that it does not have.
+          required: true
+        - label: I may share this work publicly, third-party code in it is licensed and credited, and the write-up may be published under CC BY 4.0 (writing) and MIT (our records).
+          required: true

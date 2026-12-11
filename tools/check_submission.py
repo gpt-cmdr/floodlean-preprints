@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Floor checks for a FloodLean submission. Standard library only.
+"""Floor checks for a FloodProofs submission. Standard library only.
 
   python -I -B tools/check_submission.py papers/my-work          check one folder
   python -I -B tools/check_submission.py --all                   check every folder under papers/
@@ -306,7 +306,32 @@ def check_folder(folder: str) -> Report:
         check_sums(folder, texts["SHA256SUMS.txt"], rep)
     if lean_files:
         lean_notes(lean_files, texts, rep)
+    screening_notes(texts, rep)
     return rep
+
+
+def screening_notes(texts: dict, rep: Report) -> None:
+    """Review Panel records in screening/*.json are kept word for word, even failed ones, so a record that
+    does not match publishing/schemas/screening.schema.json is a NOTE, never a BLOCK."""
+    records = sorted(r for r in texts if r.startswith("screening/") and r.endswith(".json"))
+    if not records:
+        return
+    path = os.path.join(REPO, "tools", "validate_screening.py")
+    spec = importlib.util.spec_from_file_location("floodproofs_validate_screening", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    schema = module.load_schema()
+    for rel in records:
+        if not module.NAME_RE.match(os.path.basename(rel)):
+            rep.note("screening-record", rel, "Screening record file name should follow <round>-<family>.json (e.g. 1-claude.json).",
+                     fix="Rename to <round>-<family>.json if this is a new screening record.")
+        try:
+            errors = module.validate_record(json.loads(texts[rel]), schema)
+        except (ValueError, RecursionError):
+            errors = ["not valid JSON"]
+        if errors:
+            rep.note("screening-record", rel, "This screening record does not match screening.schema.json: %s." % "; ".join(errors[:3]),
+                     fix="Check it with python -I -B tools/validate_screening.py.")
 
 
 def check_png(rel: str, raw: bytes, anonymous: bool, leak, rep: Report) -> None:
@@ -382,7 +407,7 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
         meta = json.loads(raw)
         if not isinstance(meta, dict):
             raise ValueError("it must be a JSON object")
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         rep.note("malformed", where, "Ignored, because it could not be read: %s." % exc, fix="Correct the JSON.")
         return {}
 

@@ -48,7 +48,13 @@ Novelty, importance or elegance. Whether AI wrote it, including the code, docs o
 
 ## How the decision is made
 
-Automatic checks must pass on the exact commit. Then two reviewers from different model families each read it in a fresh session. Both must say `POST` with no blocking problem. If they disagree, a third family decides. Every review is published with the work.
+Automatic checks must pass on the exact commit. Then two reviewers from different model families each read it in a fresh session. Both must say `POST` with no blocking problem. Every review is published with the work.
+
+**Option A is the default.** Whenever any reviewer returns `FIX`, the answer is one low-friction revision round, not a rejection. The author gets a concrete checklist built from the blockers' `fix` lines, each one something an agent can carry out. Pushing the fixes to the same pull request starts a fresh screening of the new commit. This keeps friction low and quality high.
+
+**Disagreement never deadlocks.** When the author's declared builder is from one of the major AI model families and the two independent screeners disagree (one `POST`, one `FIX`), the default is again Option A: a revision round on the disputed blockers. If the author contests a disputed blocker before revising, a reviewer from a third, independent model family decides when one is available; otherwise the human editor decides. Any formal `appeal` comment (see below) is always decided by a human. `DECLINE` is only for off-topic work or a rule no edit can satisfy.
+
+**Where reviews are kept.** Each screening is saved word for word as `papers/<slug>/screening/<round>-<family>.json` (for example `screening/1-claude.json`), including reviews that failed. Each file must match [`publishing/schemas/screening.schema.json`](publishing/schemas/screening.schema.json) (`floodlean-screening/1`); check with `python -I -B tools/validate_screening.py papers/<slug>/screening/*.json`.
 
 **Automatic posting is off** until a trial with planted faults passes. Until then a human posts after the same two reviews.
 
@@ -57,7 +63,7 @@ Automatic checks must pass on the exact commit. Then two reviewers from differen
 | Label | Meaning |
 | :--- | :--- |
 | **Posted** | Passed integrity checks by AI reviewers. Moderated after posting. Not peer reviewed. |
-| **Reviewed** | Passed full cross-family review and approved by the FloodLean Review Panel. Not independent peer review. |
+| **Reviewed** | Passed full cross-family review and approved by the FloodProofs Review Panel. Not independent peer review. |
 | **Under question** | A specific concern has been raised, with a link. |
 | **Withdrawn** | Title, credit, date and reason remain. The content does not. |
 
@@ -71,6 +77,6 @@ Automatic checks must pass on the exact commit. Then two reviewers from differen
 ## Appeals, reports and replies
 
 - **Appeal:** comment `appeal` on your pull request and say why. A human answers.
-- **Report a problem** with any post: [open a report](https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml).
+- **Report a problem** with any post: [open a report](https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml).
 - **Engine maintainers** can reply to any post that names their software. The reply appears beside the post, unedited.
 - **Withdraw your own work** at any time by asking on its pull request. Copies made by others cannot be recalled.

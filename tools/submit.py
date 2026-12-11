@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare and submit work to FloodLean. Written for coding agents. Standard library only; needs git and gh.
+"""Prepare and submit work to FloodProofs. Written for coding agents. Standard library only; needs git and gh.
 
   python tools/submit.py init lean-proof my-proof     start a folder (or: preprint | refutation | evidence | software)
   python tools/submit.py sums papers/my-proof         record checksums of figures, data, logs and code
@@ -29,7 +29,7 @@ REPO = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 import check_submission as cs  # noqa: E402
 
-UPSTREAM = "gpt-cmdr/floodlean-preprints"
+UPSTREAM = "gpt-cmdr/floodproofs-preprints"
 KINDS = ("preprint", "refutation", "evidence", "lean-proof", "software")
 SUMMED = ("figures", "data", "logs", "code")
 NOTICE = (
@@ -38,7 +38,7 @@ NOTICE = (
     "published under CC BY 4.0 (writing) and MIT (code and proofs). Do not include client data."
 )
 ANON_NOTICE = (
-    "Your name will not appear on FloodLean. The GitHub account that opens the pull request stays visible there, "
+    "Your name will not appear on FloodProofs. The GitHub account that opens the pull request stays visible there, "
     "and if that profile shows your name, people can connect the two."
 )
 

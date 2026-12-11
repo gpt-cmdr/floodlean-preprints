@@ -54,12 +54,12 @@ def run_event(action="completed", conclusion="success", prs=None):
         "conclusion": conclusion if action == "completed" else None,
         "pull_requests": prs or [], "head_branch": "rust-dinf", "head_sha": "abc123def4567890",
         "head_repository": {"owner": {"login": "contributor"}},
-        "html_url": "https://github.com/gpt-cmdr/floodlean-preprints/actions/runs/1",
+        "html_url": "https://github.com/gpt-cmdr/floodproofs-preprints/actions/runs/1",
         "display_title": "A port of a hydrology tool"}}
 
 
 PULL = {"number": 6, "title": "A port of a hydrology tool\r\nBcc: someone", "html_url":
-        "https://github.com/gpt-cmdr/floodlean-preprints/pull/6", "user": {"login": "contributor"},
+        "https://github.com/gpt-cmdr/floodproofs-preprints/pull/6", "user": {"login": "contributor"},
         "head": {"sha": "abc123def4567890"}}
 
 
@@ -116,14 +116,14 @@ class FormattingTests(unittest.TestCase):
         self.ns = load_script()
 
     def test_pull_request_email(self):
-        subject, text, body = self.ns["build"]("workflow_run", run_event(), "gpt-cmdr/floodlean-preprints", pull=PULL)
+        subject, text, body = self.ns["build"]("workflow_run", run_event(), "gpt-cmdr/floodproofs-preprints", pull=PULL)
         self.assertTrue(subject.startswith("[FloodProofs Submission] PR #6 (checks passed): A port of a hydrology tool"))
         self.assertNotIn("\n", subject)
         self.assertNotIn("\r", subject)
-        for needle in ("https://github.com/gpt-cmdr/floodlean-preprints/pull/6", "@contributor", "checks passed",
+        for needle in ("https://github.com/gpt-cmdr/floodproofs-preprints/pull/6", "@contributor", "checks passed",
                        "/pull/6/files", "SCREENING.md", "actions/runs/1"):
             self.assertIn(needle, text)
-        self.assertIn('<a href="https://github.com/gpt-cmdr/floodlean-preprints/pull/6">', body)
+        self.assertIn('<a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/6">', body)
 
     def test_states(self):
         build = self.ns["build"]

@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FloodProofs screening record",
+  "description": "One reviewer's screening of one submission commit, as returned by prompts/screening-v1.md. Saved word for word as papers/<slug>/screening/<round>-<family>.json. Check with tools/validate_screening.py.",
+  "type": "object",
+  "required": [
+    "schema",
+    "commit",
+    "model_family",
+    "decision",
+    "on_topic",
+    "claims",
+    "findings",
+    "lean_in_words",
+    "does_not_show",
+    "not_checked"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "floodlean-screening/1"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "The full 40-hex commit the reviewer was given."
+    },
+    "model_family": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The reviewer's model family, e.g. claude, gpt, gemini."
+    },
+    "decision": {
+      "enum": [
+        "POST",
+        "FIX",
+        "DECLINE"
+      ]
+    },
+    "on_topic": {
+      "type": "boolean"
+    },
+    "claims": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "evidence",
+          "supported"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "description": "file:line, or \"none supplied\"."
+          },
+          "supported": {
+            "enum": [
+              "yes",
+              "partly",
+              "no",
+              "not checkable"
+            ]
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "rule",
+          "problem",
+          "fix"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "severity": {
+            "enum": [
+              "BLOCKER",
+              "SUGGESTION"
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "problem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "description": "For a BLOCKER: a concrete fix an agent can carry out (required, non-empty)."
+          }
+        }
+      }
+    },
+    "lean_in_words": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "does_not_show": {
+      "type": "string"
+    },
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "POST"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "on_topic": {
+            "const": true
+          },
+          "findings": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "severity": {
+                    "const": "BLOCKER"
+                  }
+                },
+                "required": [
+                  "severity"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "FIX"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "contains": {
+              "properties": {
+                "severity": {
+                  "const": "BLOCKER"
+                },
+                "fix": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "severity",
+                "fix"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

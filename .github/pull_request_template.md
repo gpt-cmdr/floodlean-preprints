@@ -1,4 +1,4 @@
-Submissions are prepared by an agent following [AGENTS.md](https://github.com/gpt-cmdr/floodlean-preprints/blob/main/AGENTS.md). `python tools/submit.py open` writes this text for you.
+Submissions are prepared by an agent following [AGENTS.md](https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/AGENTS.md). `python tools/submit.py open` writes this text for you.
 
 **What this does not show:**
 
