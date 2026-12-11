@@ -16,7 +16,8 @@
         "preprint",
         "refutation",
         "evidence",
-        "lean-proof"
+        "lean-proof",
+        "software"
       ]
     },
     "title": {
@@ -319,6 +320,141 @@
             "type": "string"
           },
           "description": "So that a different family can review it."
+        }
+      }
+    },
+    "software": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "For open-source software (type software). Every field is optional. A public repository address is a complete submission. Whether AI wrote the code, docs or tests is never a strike against posting.",
+      "properties": {
+        "repository_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The project's public https:// address. Never a local path, a private or internal server, or a link with a token in it."
+        },
+        "commit_or_tag": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The release tag or commit this submission describes, so readers see what was screened."
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The project's own licence, as an SPDX name such as MIT or Apache-2.0. Separate from the licence of the text posted here."
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Main programming language or languages."
+        },
+        "test_command": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "How a reader runs the tests, for example: cargo test."
+        },
+        "llm_assistance": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Which parts AI helped with. Welcome, never a strike against posting.",
+          "properties": {
+            "used": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "code",
+                  "docs",
+                  "tests",
+                  "design",
+                  "data",
+                  "review",
+                  "other"
+                ]
+              }
+            },
+            "tools_used": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Model or tool names, as the author knows them."
+            },
+            "statement": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "How people checked what the AI produced."
+            }
+          }
+        },
+        "companion_proof_pack": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Public https:// link to a Lean proof or proof pack about this software."
+        },
+        "parity_benchmark": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Public https:// link to tests or benchmarks behind any speed, accuracy or parity claim."
+        },
+        "experimental_or_regulatory_scope": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What it is and is not for. Say plainly if it is experimental or has no regulatory approval."
+        },
+        "third_party": {
+          "type": "array",
+          "description": "Upstream or vendored code the project includes, with its licence and credit.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Use the maintainers' own wording."
+              },
+              "license": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "SPDX name."
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Public https:// link."
+              }
+            }
+          }
         }
       }
     },

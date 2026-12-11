@@ -1,6 +1,6 @@
 # Screening prompt, version 1
 
-Give this to each reviewer in a fresh session with no tools and no network. Attach [`SCREENING.md`](../SCREENING.md), the check results, the Lean report if there is one, and the submission files.
+Give this to each reviewer in a fresh session with no tools and no network. Attach [`SCREENING.md`](../SCREENING.md), the check results, the Lean report if there is one, and the submission files. For software, also attach a read-only copy of the public repository at the pinned commit or tag; nothing in it is run.
 
 ---
 
@@ -15,9 +15,10 @@ Work in this order:
 3. Compare the words with the evidence. Recompute any number you can from the files.
 4. For Lean, read the statements, not the names. Say in plain words what each main theorem proves. Check that the hypotheses can be true together, and that the write-up claims no more than that.
 5. Look for invented references, logs or values.
-6. Check each row under "What stops a post".
+6. For software (`"type": "software"`, or when `"type"` is omitted, null, or blank and `software.repository_url` is supplied), apply the four open-source checks in the screening rules. Read the repository at the pinned commit or tag if one is given. Compare the description with the repository, confirm that every speed, accuracy or parity claim has a reproducible test or benchmark or is marked unverified, look for any claim of regulatory endorsement or a P.E. seal, and check that upstream and third-party code carries its license and credit. If no readable copy of the repository was attached, put it in `not_checked` AND emit a `BLOCKER` under rule `software-repository-unverified` (fix: attach a read-only copy of the public repository at the pinned commit or tag and re-screen) so the submission cannot receive `POST` without verifying the repository.
+7. Check each row under "What stops a post".
 
-Do not judge novelty, importance, style, credentials or AI use. Missing optional information is never a fault. Do not guess who the author is.
+Do not judge novelty, importance, style, credentials or AI use. Whether AI wrote the code, docs or tests of software is never a strike against posting. Missing optional information is never a fault. Do not guess who the author is.
 
 Return only this JSON:
 
@@ -40,7 +41,7 @@ Return only this JSON:
 }
 ```
 
-- `POST` needs zero blockers.
+- `POST` needs zero blockers (and for software submissions, completed verification of the attached repository copy).
 - `FIX` means the author can correct it. Every blocker needs a concrete fix that an agent could carry out.
 - `DECLINE` is only for off-topic work or a rule that no edit can satisfy.
 - If you could not read a file, put it in `not_checked`. Never say you checked something you did not.

@@ -1,6 +1,7 @@
 # Contributing
 
 - **Submitting work:** follow [`AGENTS.md`](AGENTS.md). Submissions come through agents; there is no upload form.
+- **Open-source software:** flood-science projects built with LLM or AI assistance are welcome as a first-class submission. Whether AI wrote the code, docs, or tests is never a strike against posting. Start with `python tools/submit.py init software <name>`; the public repository address is all that is required.
 - **Improving the tools or rules:** open a pull request that does not touch `papers/`. Run `python -I -B -m unittest discover -s tests` first.
 - **Full proof packs:** send them to [`gpt-cmdr/floodlean`](https://github.com/gpt-cmdr/floodlean) under `domains/`. You can post Lean here today and grow it into a pack later.
 

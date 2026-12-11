@@ -1,0 +1,56 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "",
+  "type": "software",
+  "title": null,
+  "abstract": null,
+  "plain_summary": null,
+  "does_not_show": null,
+  "credit": null,
+  "credit_name": null,
+  "authors": [],
+  "conflicts": null,
+  "topics": [],
+  "engines": [],
+  "lean": {
+    "answer": null,
+    "reason": null,
+    "suggested_first_theorem": null
+  },
+  "claims": [],
+  "rerun": null,
+  "self_check": {
+    "checked": [],
+    "unsure": [],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": null,
+    "statement": null,
+    "builder_families": []
+  },
+  "software": {
+    "repository_url": null,
+    "commit_or_tag": null,
+    "license": null,
+    "language": null,
+    "test_command": null,
+    "llm_assistance": {
+      "used": null,
+      "parts": [],
+      "tools_used": [],
+      "statement": null
+    },
+    "companion_proof_pack": null,
+    "parity_benchmark": null,
+    "experimental_or_regulatory_scope": null,
+    "third_party": []
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}
