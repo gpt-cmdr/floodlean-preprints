@@ -1,0 +1,78 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "45f98131440ac418a692475c429ec20cdcc69e4a",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The public FAST-DSS repository resolves v0.2.0 to b0615c4045f69315dc8ef9f81d1c7dc14e5d6535.",
+      "evidence": "manuscript.md:13; https://api.github.com/repos/gpt-cmdr/ras-commander-fast-dss/commits/v0.2.0",
+      "supported": "yes"
+    },
+    {
+      "claim": "The engine lists and reads records and supports writes in DSS6 and DSS7, subject to record-type limits. Profile writes are DSS7-only, and unconfirmed DSS6 irregular-pattern writes require opt-in.",
+      "evidence": "manuscript.md:7; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/README.md#L123; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/tests/python/test_write_profile_location.py#L45; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/tests/python/test_write_profile_location.py#L102; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/tests/python/test_write_profile_location.py#L170; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/tests/python/test_dss6_merge.py#L127",
+      "supported": "yes"
+    },
+    {
+      "claim": "The dss-vortex crate imports the listed gridded formats. NOTICE credits the HEC-DSS reference and says no HEC-DSS code is copied or linked.",
+      "evidence": "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/README.md#L3; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/README.md#L115; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/NOTICE#L28; https://api.github.com/repos/HydrologicEngineeringCenter/hec-dss/commits/7-IU-15",
+      "supported": "yes"
+    },
+    {
+      "claim": "FAST-DSS is an optional native backend in both Commander packages. HMS Commander v0.6.1 defaults to Java.",
+      "evidence": "metadata.json:6; https://github.com/gpt-cmdr/ras-commander/blob/da77f2973e76eb2098656dddedf49474b3b09361/ras_commander/dss/RasDss.py#L156; https://github.com/gpt-cmdr/hms-commander/blob/77c65bdc554ae974d5e52826274f531ebe206098/docs/user_guide/dss_native_backend.md#L73",
+      "supported": "yes"
+    },
+    {
+      "claim": "The pinned CI contains the quoted Cargo command. The public benchmark generates synthetic inputs and optionally catalogs public fixtures. The private production-corpus timings are disclosed as upstream-reported and unverified in the submission.",
+      "evidence": "manuscript.md:20; manuscript.md:27; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/.github/workflows/ci.yml#L73; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/benchmarks/bench_public.py#L5; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/README.md#L185",
+      "supported": "yes"
+    },
+    {
+      "claim": "The linked HYPOTHESIS proof pack uses the same time.rs bytes as the pin and verbatim portions of fast-hdf civil-time code. Its theorems concern extracted calendar and time functions.",
+      "evidence": "manuscript.md:29; https://github.com/gpt-cmdr/floodproofs/blob/e2d0ae9a834db79e1ae60965700f38869870d956/domains/calendar_hinnant_l1code/README.md#L3; https://github.com/gpt-cmdr/floodproofs/blob/e2d0ae9a834db79e1ae60965700f38869870d956/domains/calendar_hinnant_l1code/rust_src/README.md#L5; https://github.com/gpt-cmdr/floodproofs/blob/e2d0ae9a834db79e1ae60965700f38869870d956/domains/calendar_hinnant_l1code/FloodLeanCalendarHinnant/Proof/CalendarHinnant.lean#L335; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/crates/dss-core/src/time.rs#L1",
+      "supported": "yes"
+    },
+    {
+      "claim": "The top-level repository license is MIT. The vortex and Python crates and Python wheel declare MIT AND BSD-3-Clause, with credits and notices for adapted and vendored sources.",
+      "evidence": "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/LICENSE#L1; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/crates/dss-vortex/Cargo.toml#L9; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/crates/dss-py/Cargo.toml#L5; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/pyproject.toml#L11; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/THIRD_PARTY_NOTICES.md#L20",
+      "supported": "yes"
+    },
+    {
+      "claim": "The submission limits interoperability claims and disclaims agency endorsement and a P.E. seal.",
+      "evidence": "manuscript.md:53; manuscript.md:55; https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/b0615c4045f69315dc8ef9f81d1c7dc14e5d6535/README.md#L247",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "software-repository-description",
+      "file": "manuscript.md",
+      "line": 7,
+      "problem": "The phrasing can be read as promising standalone DSS6 location records. The DSS6 test at tests/python/test_write_profile_location.py:170\u00e2\u20ac\u201c202 shows associated location metadata on an existing time series and refusal for unsupported cases. The catalog API enumerates records.",
+      "fix": "Say the engine lists catalogs and reads and writes supported records. Describe DSS6 locations as metadata attached to supported time-series records, and retain the DSS7 profile-write and DSS6 opt-in limits."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "software-benchmark-reference",
+      "file": "manuscript.md",
+      "line": 27,
+      "problem": "The referenced test code is under tests/. The committed public input and comparison files it reads are under fixtures/public/, as shown at tests/python/test_write_profile_location.py:218 and benchmarks/bench_public.py:1537.",
+      "fix": "Link tests/ for test code and fixtures/public/ for committed data. Link bench_public.py for the runnable timing comparison."
+    }
+  ],
+  "lean_in_words": [
+    "For valid Gregorian dates and bounded day counts, the extracted functions round-trip between civil dates and integer days. Their day counts preserve chronological ordering. The DSS functions also round-trip through HEC's day numbering and normalize HEC seconds.",
+    "For valid civil timestamps, the extracted HDF functions agree with the documented leap-year and month-length rules. Their integer millisecond conversion round-trips and preserves order on the stated domain."
+  ],
+  "does_not_show": "Selected file operations and extracted calendar functions have scoped evidence. The evidence leaves general DSS interoperability and release-binary equivalence open.",
+  "not_checked": [
+    "Execution of repository tests and benchmarks. This screening read the pinned source and public evidence.",
+    "Independent confirmation that the author reviewed the final revised manuscript.",
+    "Private production-corpus timing data and detailed results.",
+    "Lean kernel replay, extractor execution and closure of the proof pack's Tier A CI and cross-family audit gates. The source correspondence was checked by comparing DSS file bytes and all five referenced HDF source ranges."
+  ]
+}
