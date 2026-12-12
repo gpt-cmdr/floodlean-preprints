@@ -1,0 +1,61 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "55344f1b76de87e59569c16c708e84dbeaf6cd07",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The submission pins a public MIT-licensed HMS Commander commit that merged the notice update in PR #73.",
+      "evidence": "manuscript.md:13 | metadata.json:75 | https://api.github.com/repos/gpt-cmdr/hms-commander/commits/6ffe92fc365857765e4a0f5741cb874656936fb2 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/LICENSE#L1 | https://github.com/gpt-cmdr/hms-commander/pull/73",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Python library supports simulation and results automation, DSS exchange and design-storm generation. The default DSS path uses Java 8 or later and pyjnius, and the optional Rust backend runs supported DSS operations without Java.",
+      "evidence": "manuscript.md:7 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/README.md#L33 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/docs/user_guide/dss_native_backend.md#L73",
+      "supported": "yes"
+    },
+    {
+      "claim": "The shortened test recipe agrees with the pinned native DSS workflow, which also sets offline and native modes and checks JUnit results.",
+      "evidence": "manuscript.md:17 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/.github/workflows/native-dss.yml#L24 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/.github/workflows/native-dss.yml#L54 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/.github/workflows/native-dss.yml#L67 | https://github.com/gpt-cmdr/hms-commander/actions/runs/48919598593",
+      "supported": "yes"
+    },
+    {
+      "claim": "The root notices credit HEC-Vortex, dssrip2 and RAS Commander and reproduce their MIT license texts. The adapted scope corresponds to the DSS grid and HEC Monolith code.",
+      "evidence": "manuscript.md:35 | metadata.json:94 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/THIRD_PARTY_NOTICES.md#L3 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/THIRD_PARTY_NOTICES.md#L21 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/THIRD_PARTY_NOTICES.md#L50 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/hms_commander/dss/hms_dss_grid.py#L28 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/hms_commander/dss/_hec_monolith.py#L33 | https://github.com/HydrologicEngineeringCenter/Vortex/blob/v1.1.0/LICENSE.md | https://github.com/mkoohafkan/dssrip2/blob/0c6911207c/LICENSE.md | https://github.com/gpt-cmdr/ras-commander/blob/60f99ba4fd80aab9400ef6556c43f01c536f3848/LICENSE",
+      "supported": "yes"
+    },
+    {
+      "claim": "The pinned setuptools configuration declares both the project license and the root notices as PEP 639 license files, covering the source distribution and wheel.",
+      "evidence": "manuscript.md:33 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/pyproject.toml#L1 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/pyproject.toml#L12 | https://github.com/gpt-cmdr/hms-commander/pull/73",
+      "supported": "yes"
+    },
+    {
+      "claim": "The package includes four SCS rainfall-pattern arrays that the source attributes to HEC-HMS 4.13. The root notice links the HEC terms, and the manuscript and metadata disclose that redistribution status remains unverified.",
+      "evidence": "manuscript.md:38 | metadata.json:60 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/THIRD_PARTY_NOTICES.md#L80 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/hms_commander/ScsTypeStorm.py#L28 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/hms_commander/ScsTypeStorm.py#L98 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/pyproject.toml#L103 | https://www.hec.usace.army.mil/confluence/hmsdocs/hmsum/4.13/terms-and-conditions-of-use",
+      "supported": "yes"
+    },
+    {
+      "claim": "The README describes beta software and limited production-watershed evidence. The manuscript calls for engineering review and claims no agency approval or P.E. seal.",
+      "evidence": "manuscript.md:44 | manuscript.md:46 | metadata.json:93 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/README.md#L21",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "software-third-party-data-provenance",
+      "file": "manuscript.md",
+      "line": 38,
+      "problem": "The notice credits the software source of the numeric SCS patterns and links the general HEC-HMS terms. Those terms leave the redistribution basis for the extracted data unresolved in the supplied evidence. HEC's technical reference traces the underlying patterns to USDA SCS.",
+      "fix": "Document the basis for redistributing the exact four arrays, or source the bundled values from the corresponding USDA NRCS data with direct attribution. Retain the current disclosure until that basis is documented."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "The examples and test recipe cover selected workflows. Production-watershed performance and the validity of individual model results require project-specific evaluation.",
+  "not_checked": [
+    "Repository tests and benchmark runs were reviewed as source or published evidence. The reviewer did not execute them.",
+    "Personal confirmation that the named author read the final manuscript.",
+    "The HEC-HMS terms and provenance were reviewed. Permission to redistribute the four extracted data arrays was not established."
+  ]
+}
