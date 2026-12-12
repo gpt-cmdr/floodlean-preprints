@@ -1,0 +1,66 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "822dd86e48fa312c819c42a3c5637e5d5ade6397",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The submission pins a public MIT-licensed RAS Commander commit that includes the notice update from PR #1031.",
+      "evidence": "manuscript.md:13 | metadata.json:76 | https://api.github.com/repos/gpt-cmdr/ras-commander/commits/824b5c159e001bddd22095307132a54fbf768682 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/LICENSE#L1 | https://github.com/gpt-cmdr/ras-commander/pull/1031",
+      "supported": "yes"
+    },
+    {
+      "claim": "The library automates HEC-RAS project and plan operations and reads geometry and results. In default auto mode, h5py handles unsupported or failed native HDF reads.",
+      "evidence": "manuscript.md:7 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/README.md#L40 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/README.md#L158 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/ras_commander/fast_hdf.py#L721",
+      "supported": "yes"
+    },
+    {
+      "claim": "The HDF recipe uses the pinned workflow's dependency installation and regression-test selection. The workflow checks the published native wheel and API under Python 3.12.",
+      "evidence": "manuscript.md:17 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/.github/workflows/fast-hdf.yml#L104 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/.github/workflows/fast-hdf.yml#L128 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/.github/workflows/fast-hdf.yml#L145",
+      "supported": "yes"
+    },
+    {
+      "claim": "The source distribution and wheel configuration include the root third-party notices and the existing RAS2FIM-2D notice.",
+      "evidence": "manuscript.md:39 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/MANIFEST.in#L4 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/setup.py#L157 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/pyproject.toml#L2 | https://github.com/gpt-cmdr/ras-commander/actions/runs/48919708462",
+      "supported": "yes"
+    },
+    {
+      "claim": "Rivia is credited separately from pydsstools under Apache-2.0. The bundled rivia LICENSE and NOTICE and the dssrip2 MIT license match their public sources apart from whitespace.",
+      "evidence": "manuscript.md:44 | metadata.json:113 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/THIRD_PARTY_NOTICES.md#L172 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/THIRD_PARTY_NOTICES.md#L388 | https://github.com/gyanz/rivia/blob/a7b9a211b62df5ef45d58154489935fe09a0c5ad/LICENSE | https://github.com/gyanz/rivia/blob/a7b9a211b62df5ef45d58154489935fe09a0c5ad/NOTICE | https://github.com/mkoohafkan/dssrip2/blob/0c6911207c/LICENSE.md",
+      "supported": "yes"
+    },
+    {
+      "claim": "The FunkShuns distribution has no license file. RAS Commander's public notice and source credit Sean Micek and record his explicit permission to adapt and redistribute the helper under MIT.",
+      "evidence": "manuscript.md:47 | metadata.json:128 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/THIRD_PARTY_NOTICES.md#L419 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/ras_commander/RasUtils.py#L1405 | https://pypi.org/project/funkshuns/0.1.2/",
+      "supported": "yes"
+    },
+    {
+      "claim": "The two upstream citation files and both submission files now use the same checksum-valid ORCID iD.",
+      "evidence": "manuscript.md:3 | metadata.json:14 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/CITATION.cff#L16 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/paper/paper.md#L12",
+      "supported": "yes"
+    },
+    {
+      "claim": "The manuscript describes experimental research software and says that project decisions require engineering review. It claims no agency approval or P.E. seal.",
+      "evidence": "manuscript.md:53 | manuscript.md:55 | metadata.json:95",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "citation-metadata-consistency",
+      "file": "metadata.json",
+      "line": 60,
+      "problem": "The self-check still describes the earlier upstream citation checksum failure. Both citation files at the new pin now carry the same checksum-valid iD as the submission.",
+      "fix": "Remove the stale entry or specify that it refers to the prior tag and was corrected at the current pin."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "The library automates HEC-RAS workflows and data access. Engineering suitability and the correctness of an individual model and its results require project-specific review.",
+  "not_checked": [
+    "Repository tests and benchmark runs were reviewed as source or published evidence. The reviewer did not execute them.",
+    "Personal confirmation that the named author read the final manuscript.",
+    "The FunkShuns grant was verified as a public statement by the RAS Commander maintainer. The underlying correspondence was not inspected."
+  ]
+}
