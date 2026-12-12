@@ -1,0 +1,74 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "83de652532dbae51f358d982d0d219ce04cace91",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The public FAST-MAP repository resolves v0.25.0 to 1c5763a8ca6442b36f815b37c46b2bd876e6e316.",
+      "evidence": "manuscript.md:13; https://api.github.com/repos/gpt-cmdr/ras-commander-fast-map/commits/v0.25.0",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Rust engine and Python package map computed HEC-RAS 2D results to depth and WSE products with horizontal or sloping surfaces, geometric masks and bounded timestep concurrency.",
+      "evidence": "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/README.md#L241; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/README.md#L249; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/README.md#L253; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/pyproject.toml#L5",
+      "supported": "yes"
+    },
+    {
+      "claim": "Ordinary qualified 2D mapping refuses models with 1D river or cross-section geometry. Separate prepared 1D and coupled diagnostic routes require explicit allow_unqualified=True and report qualified=False.",
+      "evidence": "manuscript.md:7; manuscript.md:49; metadata.json:8; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/README.md#L119; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/README.md#L133; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/README.md#L1010",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Rust engine does not link GDAL. The terrain dependency is pinned to the CLB Engineering terrio fork with default features disabled and GeoTIFF enabled, and the adapted GDAL rasterizer carries credits.",
+      "evidence": "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/Cargo.toml#L27; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/THIRD_PARTY_NOTICES.md#L17; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/THIRD_PARTY_NOTICES.md#L33; https://github.com/CLB-Engineering-Corporation/terrio/blob/47580aa1255e86529fa234ac5d890d1ce8dc0f25/crates/terrio/Cargo.toml#L14",
+      "supported": "yes"
+    },
+    {
+      "claim": "The repository LICENSE is MIT. Its crate and wheel declare the combined license expression, and the revision credits the adapted classic Clipper, Angus Johnson and Microsoft sources.",
+      "evidence": "manuscript.md:35; manuscript.md:45; metadata.json:125; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/LICENSE#L1; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/Cargo.toml#L5; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/pyproject.toml#L11; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/THIRD_PARTY_NOTICES.md#L69",
+      "supported": "yes"
+    },
+    {
+      "claim": "The pinned CI runs the quoted cargo test command, and the benchmark guide has a runnable synthetic example and names the public BaldEagleCrkMulti2D example.",
+      "evidence": "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/.github/workflows/ci.yml#L38; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/docs/benchmarks.md#L46; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/docs/benchmarks.md#L146; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/examples/accel_benchmark.rs#L1",
+      "supported": "yes"
+    },
+    {
+      "claim": "The historical v0.11.0 figures are presented as maintainer-reported measurements from a private archive. No timing or parity figure is asserted by the submission.",
+      "evidence": "manuscript.md:27; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/docs/benchmarks.md#L101; https://github.com/gpt-cmdr/ras-commander-fast-map/blob/1c5763a8ca6442b36f815b37c46b2bd876e6e316/docs/performance-comparison-rerun.md#L46",
+      "supported": "yes"
+    },
+    {
+      "claim": "The submission scopes parity to named fixtures and versions and disclaims agency endorsement and a P.E. seal.",
+      "evidence": "manuscript.md:49; manuscript.md:51; metadata.json:92",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "software-third-party-license-credit",
+      "file": "manuscript.md",
+      "line": 41,
+      "problem": "The wording says the manifest declares the combined license expression for uncompiled features. The expression is the terrio crate's manifest declaration. The pinned FAST-MAP notices separately explain which files fall outside the selected build, including the MPL-2.0 point-cloud filter.",
+      "fix": "State the full crate-wide declaration first in the manuscript and metadata.json:105, then cite the pinned notices for the MIT license of the terrio code used by the GeoTIFF-only build."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "software-benchmark-reference",
+      "file": "manuscript.md",
+      "line": 27,
+      "problem": "The benchmark split is accurate. The report contains several campaigns and the submission links only the combined document.",
+      "fix": "Add links to the BaldEagleCrkMulti2D setup at docs/benchmarks.md:46, the command at docs/benchmarks.md:146 and the source at examples/accel_benchmark.rs. Keep the existing disclosure for the privately archived campaign."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "The comparisons cover specific fixtures, products and engine versions. Accuracy for other models and the unqualified 1D and coupled routes remains outside those results.",
+  "not_checked": [
+    "Execution of repository tests and benchmarks. This screening read the pinned source and public evidence.",
+    "Independent confirmation that the author reviewed the final revised manuscript.",
+    "Raw historical v0.11.0 benchmark artifacts and rerunning the HEC-RAS example comparisons."
+  ]
+}
