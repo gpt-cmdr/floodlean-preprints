@@ -1,0 +1,71 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b28794bf80372db857fb3300e471bcde4f205a0d",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "At rho_max = 0.35, all six logged comparisons had slower chord-Newton medians. Dividing full Newton time by chord-Newton time gives 0.739288× to 0.971061×, which rounds to the 0.74× to 0.97× reported in the manuscript and metadata.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; metadata.json:6; metadata.json:47",
+      "supported": "yes"
+    },
+    {
+      "claim": "The default wet cases used 15.56% and 22.22% more factorizations, and the four default rain cases saved 6.98% to 11.36%. Counting fresh and reused solves gives iteration ratios of 1.422222× to 1.604651×, each above the stated 1.4× threshold. Every logged full Newton case averaged fewer than four inner iterations per step.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; logs/chord_kill_test_rho_sweep.csv:1-9; manuscript.md:11; manuscript.md:20; manuscript.md:67",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across 15 logged comparisons at four tested limits from 0.10 through 0.50, the median speed ratios were 0.726619× to 1.065734×. The only two faster medians gained 2.40% and 6.57%, with one and two reuse events and overlapping timing ranges. The largest factorization saving was 7 of 44 (15.91%) in two slower rain comparisons at 0.50.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "yes"
+    },
+    {
+      "claim": "The logs report an overall maximum water-surface difference of 3.553e-13 ft and maximum relative stored-volume difference of 9.843e-15, within the published bounds of 3.6e-13 ft and 1e-14. All 15 rows record five repetitions and deterministic=true. The flag supports reported repeatability, with identical water surfaces at every step beyond independent verification from the attached summaries.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6; logs/chord_kill_test_rho_sweep.csv:1-9; metadata.json:6-7; metadata.json:72",
+      "supported": "partly"
+    },
+    {
+      "claim": "The private design note reportedly predicted 65% to 72% fewer factorizations and at most 0.2 to 0.5 extra inner iterations, and set a 1.4× cutoff. The manuscript discloses the source and its availability.",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    },
+    {
+      "claim": "Two explicitly unlogged 30 × 30 examples report a default wet case of 46 to 47 factorizations, 46 to 61 iterations, and 0.88× speed, and an unguarded test that alternated between two states until the 20-iteration cap. The quoted dimensions give 900 cells and the quoted iteration counts give 61/46 = 1.326087×, which rounds to 1.33× in both files.",
+      "evidence": "manuscript.md:78-81; metadata.json:59",
+      "supported": "partly"
+    },
+    {
+      "claim": "The related Lean theorem gives a conditional upper bound on separation of two states that pass exact residual gates for the same inverse-stable residual operator. The manuscript leaves applicability to the logged runs unestablished.",
+      "evidence": "manuscript.md:61; https://raw.githubusercontent.com/gpt-cmdr/floodproofs/main/domains/faer_direct_accel/FloodLeanFaerDirectAccel/Proof/ChordNewtonRootEquivalence.lean (two_iterate_root_distance_bound); https://raw.githubusercontent.com/gpt-cmdr/floodproofs/main/domains/faer_direct_accel/FloodLeanFaerDirectAccel/Spec/ChordNewtonRootEquivalence.lean (CoerciveResidualValid, PassesResidualGate)",
+      "supported": "yes"
+    },
+    {
+      "claim": "The named author records explicit consent for authorship and public posting dated 2026-12-11, and the self-check records that the author read the submission. Both CSV byte hashes match the manifest. All three Round 2 blockers are closed: consent is present, the unlogged ratio is consistently 1.33×, and both summaries quantify the water-surface agreement. The Casulli DOI resolves to the listed author, title, journal, volume 60, issue 4, pages 391–408, and 2009 issue year. The public solver base commit exists and its lockfile lists faer-fast 0.24.401.",
+      "evidence": "metadata.json:6-7; metadata.json:22; metadata.json:59; metadata.json:91; SHA256SUMS.txt:1-2; references.bib:2-9; https://onlinelibrary.wiley.com/doi/10.1002/fld.1896; https://github.com/gpt-cmdr/ras-commander-fast-unsteady/commit/30b0549bcb731029b0a2709cf08bed12d15b047f; https://raw.githubusercontent.com/gpt-cmdr/ras-commander-fast-unsteady/30b0549bcb731029b0a2709cf08bed12d15b047f/Cargo.lock",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "repeatability-evidence",
+      "file": "manuscript.md",
+      "line": 59,
+      "problem": "The attached summaries report deterministic=true across five repetitions. They omit the flag definition and the per-step values needed to verify the precise repeatability claim.",
+      "fix": "Describe exactly what the flag compares, or say that all logged comparisons reported deterministic=true across five repetitions."
+    }
+  ],
+  "lean_in_words": [
+    "For one exact residual operator, assume a uniform positive inverse-stability constant α: a cellwise bound δ on differences in residuals implies a bound δ/α on differences in states. If the absolute residual in every cell of each candidate is at most its own tolerance, the difference in any cell is at most the sum of the two tolerances divided by α. These assumptions can hold together, for example with the identity residual, α = 1, states 0 and 0.5 in one cell, and respective tolerances 0 and 0.5. The claim about the two solver outputs would require evidence for this condition and the exact residual tolerances in the tested problem."
+  ],
+  "does_not_show": "The measurements cover one synthetic channel, one experimental solver build and one shared machine. General chord-Newton performance, behavior on real HEC-RAS models, and agreement with field observations remain open.",
+  "not_checked": [
+    "The unpublished benchmark build and harness, the independent timing replay, and the operating system, processor, utilization, thread count, ordering threshold, residual guard and actual stopping configuration. The CSVs establish logged dimensions, thresholds, steps, repetitions and aggregate results. The public base commit and its faer-fast dependency were verified separately.",
+    "Per-repetition timing samples, execution interleaving, unrounded volume outputs, and per-step water surfaces or the check behind deterministic=true. The mechanism behind the two extra wet-case solves is described in the manuscript, and the offset is visible in the logs.",
+    "The private design note and its date, and the source notes behind both unlogged runs. The reported grid size and iteration ratio were checked arithmetically.",
+    "Independent evidence of author identity and consent beyond the explicit metadata declaration, and data provenance beyond the bundled committed evidence and matching hashes.",
+    "The full Casulli article text for the specific nested iteration attribution. Wiley's bibliographic record and abstract support the reference identity and the wetting-and-drying iterative-solver context.",
+    "A Lean kernel replay and an axiom audit. The public theorem and its hypothesis definitions were read."
+  ]
+}

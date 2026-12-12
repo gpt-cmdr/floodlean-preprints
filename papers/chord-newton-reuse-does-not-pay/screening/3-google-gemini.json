@@ -1,0 +1,69 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b28794bf80372db857fb3300e471bcde4f205a0d",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "At the default setting (rho_max = 0.35), all six logged cases ran slower than full Newton, at 0.74x to 0.97x of its speed (exact ratios from logged medians: 0.7393x to 0.9711x).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "At the default setting (rho_max = 0.35), inner iterations (factored + reused) grew by 1.42x to 1.60x across all six logged cases (exact ratios 1.4222x to 1.6047x), exceeding the stated 1.4x drop threshold.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "At the default setting (rho_max = 0.35), factor reuse increased factorizations on advancing wet-front cases by +16% and +22% (45 -> 52, 45 -> 55) and reduced them on all-wet rain cases by 7% to 11% (45 -> 41, 44 -> 39, 44 -> 39, 43 -> 40).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across all 15 logged runs (rho_max from 0.10 to 0.50), chord-Newton ran at 0.73x to 1.07x of full Newton speed (0.7266x to 1.0657x); only two runs beat full Newton (by 2.4% with 1 reuse and 6.6% with 2 reuses, both smaller than the run-to-run timing spreads); and the best factorization saving was 16% (44 -> 37) at rho_max = 0.50, which still ran slower (0.92x and 0.95x).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6, logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across all 15 logged runs, the largest water-surface difference was 3.6e-13 ft (exact maximum 3.553e-13 ft), stored volume agreed within 1e-14 relative error (exact maximum 9.843e-15), and repeating a run five times gave identical water surfaces at every step (logs record reps=5 and deterministic=true on all 15 rows, though per-step comparison semantics are in unreleased harness code).",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6, logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "partly"
+    },
+    {
+      "claim": "Full Newton averages fewer than four inner iterations per step across all 12-step logged cases (43 to 45 inner iterations over 12 steps, or 3.58 to 3.75 per step), and total solves equals factored + reused in all 10 rain rows and is +2 higher for both methods in all 5 wet rows.",
+      "evidence": "logs/chord_kill_test_rho035.csv:1-6, logs/chord_kill_test_rho_sweep.csv:1-9",
+      "supported": "yes"
+    },
+    {
+      "claim": "An internal pre-test design note predicted 65% to 72% fewer factorizations at 0.2 to 0.5 extra inner iterations and set a 1.4x inner-iteration growth cutoff for dropping the method (explicitly disclosed as non-public).",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    },
+    {
+      "claim": "In two unlogged 30x30 (900-cell) wet-grid runs, the default setting gave 46 -> 47 factorizations, 46 -> 61 (1.33x) inner iterations, and 0.88x speed, while disabling the guard caused oscillation between two states up to the 20-iteration limit (explicitly disclosed under 'Reported without a log').",
+      "evidence": "none supplied",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "internal-consistency",
+      "file": "manuscript.md",
+      "line": 61,
+      "problem": "Commit b28794b updated the repository slug in metadata.json:41 from 'gpt-cmdr/floodlean' to 'gpt-cmdr/floodproofs', whereas the related-work link to two_iterate_root_distance_bound in manuscript.md:61 still uses the pre-rename URL 'https://github.com/gpt-cmdr/floodlean/blob/main/domains/faer_direct_accel/FloodLeanFaerDirectAccel/Proof/ChordNewtonRootEquivalence.lean'.",
+      "fix": "In manuscript.md line 61, update 'gpt-cmdr/floodlean' to 'gpt-cmdr/floodproofs' so the external Lean repository URL matches metadata.json line 41."
+    }
+  ],
+  "lean_in_words": [
+    "No Lean proof is attached to this submission (metadata.json sets lean.answer to 'does-not-fit'). In the external related-work theorem two_iterate_root_distance_bound cited at manuscript.md:61, if a residual operator F is l_inf-coercive with positive modulus alpha (so alpha * |z1_i - z2_i| <= max_j |F(z1)_j - F(z2)_j|), then any two iterates passing cellwise residual tolerances eps1 and eps2 differ by at most (eps1 + eps2) / alpha at every cell; the manuscript explicitly notes that this coercivity hypothesis was not checked for these runs and says nothing about computational cost."
+  ],
+  "does_not_show": "This study does not show that chord-Newton fails in general, on real HEC-RAS models, on full shallow-water solvers, on meshes above 250,000 cells, or with multiple threads; it only reports single-threaded timings for one experimental 2D diffusion-wave build on a 12-step synthetic channel on one shared Windows desktop. Because the chord-Newton and matrix-ordering code changes are not yet public, and the pre-test design note and two 30x30 runs have no kept logs, exact independent reproduction is not yet possible.",
+  "not_checked": [
+    "Unreleased solver and benchmark harness code changes (the chord-Newton reuse rule, guard behavior, size-based matrix-ordering switch, single-thread execution, interleaved 5-repetition timing harness, whether deterministic=true compares water surfaces at every step rather than only final state, and whether the +2 solves offset in wet cases comes from local corrections in a separate solver).",
+    "Individual per-repetition timings, raw per-step water-surface arrays, and desktop background CPU load (25% to 35% on an 8-core Intel Windows 11 machine), because the attached CSV logs report only aggregate min/med/max summaries over reps=5.",
+    "Non-public items explicitly disclosed as absent: the internal pre-test design note (predictions and 1.4x threshold) and the two unlogged 30x30 wet-grid runs.",
+    "Sandboxed Lean compilation/replay of the external domains/faer_direct_accel proof pack (not attached to this submission) and external verification of ORCID 0009-0009-3288-8204."
+  ]
+}
