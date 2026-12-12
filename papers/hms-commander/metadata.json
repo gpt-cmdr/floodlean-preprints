@@ -3,7 +3,7 @@
   "slug": "hms-commander",
   "type": "software",
   "title": "HMS Commander: an open-source Python library for HEC-HMS automation",
-  "abstract": "hms-commander is an MIT-licensed Python library for automating HEC-HMS: running simulations, extracting results, generating design storms and moving hydrographs to HEC-RAS through DSS files (using the default Java/HEC Monolith backend or the optional pure-Rust ras-commander-fast-dss backend). This submission pins release v0.6.1.",
+  "abstract": "hms-commander is an MIT-licensed Python library for automating HEC-HMS: running simulations, extracting results, generating design storms and moving hydrographs to HEC-RAS through DSS files (using the default Java/HEC Monolith backend or the optional pure-Rust ras-commander-fast-dss backend). This submission pins main commit 6ffe92fc (following tagged release v0.6.1, adding root THIRD_PARTY_NOTICES.md and PEP 639 sdist/wheel license bundling).",
   "plain_summary": "A Python toolkit that scripts HEC-HMS hydrology models and links their output to HEC-RAS. Its own README labels it beta software that needs engineering oversight.",
   "does_not_show": "That the library has been tested on production watersheds. Its README states that many workflows have only been tested with HEC-HMS example projects.",
   "credit": "named",
@@ -39,11 +39,11 @@
   "claims": [
     {
       "id": "C01",
-      "quote": "Release described: `v0.6.1`, commit `77c65bdc554ae974d5e52826274f531ebe206098` (https://github.com/gpt-cmdr/hms-commander/tree/v0.6.1).",
+      "quote": "Commit described: `6ffe92fc365857765e4a0f5741cb874656936fb2` on `main` (https://github.com/gpt-cmdr/hms-commander/tree/6ffe92fc365857765e4a0f5741cb874656936fb2), following tagged release `v0.6.1` (`77c65bdc554ae974d5e52826274f531ebe206098`) and adding root `THIRD_PARTY_NOTICES.md` with PEP 639 sdist/wheel license bundling (`PR #73`).",
       "evidence": [
-        "https://github.com/gpt-cmdr/hms-commander/tree/v0.6.1"
+        "https://github.com/gpt-cmdr/hms-commander/tree/6ffe92fc365857765e4a0f5741cb874656936fb2"
       ],
-      "does_not_show": "Only that this tag resolves to this commit in the public repository."
+      "does_not_show": "Only that this commit exists in the public repository on main."
     }
   ],
   "rerun": "python -m pip install -e \".[dss,gis,aorc]\" pytest matplotlib && python -m pytest tests -p no:cacheprovider -q -rs",
@@ -56,7 +56,8 @@
       "Every https link in this folder was opened and resolves to public content."
     ],
     "unsure": [
-      "No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own."
+      "No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own.",
+      "THIRD_PARTY_NOTICES.md also records provenance for bundled SCS pattern data extracted from HEC-HMS 4.13 and links HEC's terms of use; formal redistribution status for those tables remains unverified."
     ],
     "read_by_author": null
   },
@@ -71,7 +72,7 @@
   },
   "software": {
     "repository_url": "https://github.com/gpt-cmdr/hms-commander",
-    "commit_or_tag": "v0.6.1",
+    "commit_or_tag": "6ffe92fc365857765e4a0f5741cb874656936fb2",
     "license": "MIT",
     "language": "Python",
     "test_command": "python -m pip install -e \".[dss,gis,aorc]\" pytest matplotlib && python -m pytest tests -p no:cacheprovider -q -rs",
@@ -90,7 +91,23 @@
     "companion_proof_pack": null,
     "parity_benchmark": null,
     "experimental_or_regulatory_scope": "Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.",
-    "third_party": []
+    "third_party": [
+      {
+        "name": "HEC-Vortex v1.1.0 (grid metadata, cell positioning, and write sequence mirrored in hms_commander/dss/hms_dss_grid.py)",
+        "license": "MIT",
+        "url": "https://github.com/HydrologicEngineeringCenter/Vortex/blob/v1.1.0/LICENSE.md"
+      },
+      {
+        "name": "dssrip2 (HEC Monolith dependency entries transcribed in hms_commander/dss/_hec_monolith.py)",
+        "license": "MIT",
+        "url": "https://github.com/mkoohafkan/dssrip2/blob/master/LICENSE.md"
+      },
+      {
+        "name": "RAS Commander (shared architecture and DSS utilities)",
+        "license": "MIT",
+        "url": "https://github.com/gpt-cmdr/ras-commander/blob/60f99ba4fd80aab9400ef6556c43f01c536f3848/LICENSE"
+      }
+    ]
   },
   "licenses": {
     "text": "CC-BY-4.0",
