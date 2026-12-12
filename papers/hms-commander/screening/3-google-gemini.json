@@ -1,0 +1,51 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "55344f1b76de87e59569c16c708e84dbeaf6cd07",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Public repository https://github.com/gpt-cmdr/hms-commander exists and pinned main commit 6ffe92fc365857765e4a0f5741cb874656936fb2 follows tagged release v0.6.1 (77c65bdc554ae974d5e52826274f531ebe206098), adding root THIRD_PARTY_NOTICES.md with PEP 639 sdist/wheel license bundling (PR #73).",
+      "evidence": "papers/hms-commander/manuscript.md:11-13",
+      "supported": "yes"
+    },
+    {
+      "claim": "hms-commander automates HEC-HMS simulation execution, results extraction, DSS hydrograph transfer to HEC-RAS, Atlas 14/frequency/SCS storm generation, and AORC/grid helpers, and carries a 'Beta Software - Engineering Oversight Required' notice.",
+      "evidence": "papers/hms-commander/manuscript.md:7",
+      "supported": "yes"
+    },
+    {
+      "claim": "At v0.6.1 and 6ffe92fc365857765e4a0f5741cb874656936fb2, the default HEC Monolith DSS backend requires Java 8 or later and pyjnius, while supported DSS operations can alternatively use the optional pure-Rust ras-commander-fast-dss backend without Java as documented in docs/user_guide/dss_native_backend.md.",
+      "evidence": "papers/hms-commander/manuscript.md:7",
+      "supported": "yes"
+    },
+    {
+      "claim": "The general test recipe matches .github/workflows/native-dss.yml at 6ffe92fc365857765e4a0f5741cb874656936fb2 (where CI additionally sets HMS_COMMANDER_DSS_BACKEND=native and HMS_COMMANDER_TEST_OFFLINE=1 and enforces JUnit pass thresholds), and no test, benchmark, or parity check is claimed to have been re-run.",
+      "evidence": "papers/hms-commander/manuscript.md:17-23",
+      "supported": "yes"
+    },
+    {
+      "claim": "Built with substantial LLM coding assistance (Claude Opus 5.5 and Claude Sonnet 5.5 co-author trailers) and ships AGENTS.md, CLAUDE.md, .claude/, .codex/, and .agents/.",
+      "evidence": "papers/hms-commander/manuscript.md:27",
+      "supported": "yes"
+    },
+    {
+      "claim": "Repository LICENSE is MIT, and root THIRD_PARTY_NOTICES.md is shipped in sdist and wheel distributions via PEP 639 license-files in pyproject.toml, reproducing MIT notices for HEC-Vortex v1.1.0 (hms_commander/dss/hms_dss_grid.py), dssrip2 (hms_commander/dss/_hec_monolith.py), and RAS Commander (60f99ba4fd80aab9400ef6556c43f01c536f3848), while documenting bundled HEC-HMS 4.13 SCS pattern data (hms_commander/ScsTypeStorm.py) with a link to HEC-HMS 4.13 Terms and Conditions of Use and noting redistribution status as unverified.",
+      "evidence": "papers/hms-commander/manuscript.md:31-38",
+      "supported": "yes"
+    },
+    {
+      "claim": "Many workflows have only been tested with HEC-HMS example projects rather than production watersheds, and the package is experimental open-source research software with no FEMA, USACE, or agency review or endorsement and no P.E. seal.",
+      "evidence": "papers/hms-commander/manuscript.md:44-46",
+      "supported": "yes"
+    }
+  ],
+  "findings": [],
+  "lean_in_words": [],
+  "does_not_show": "That hms-commander has been validated on production watersheds beyond HEC-HMS example projects, that formal redistribution terms for bundled HEC-HMS 4.13 SCS tables have been legally verified, or that the test suite passes on a clean machine (no tests were executed during this screening).",
+  "not_checked": [
+    "No code, installation, wheel build, or pytest command in gpt-cmdr/hms-commander was executed (read-only inspection only).",
+    "HEC-HMS desktop execution workflows, HEC Monolith Java downloads, and external PyPI dependencies (including ras-commander-fast-dss) were not run."
+  ]
+}
