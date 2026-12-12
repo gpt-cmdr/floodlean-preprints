@@ -1,0 +1,68 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "45f98131440ac418a692475c429ec20cdcc69e4a",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Public repository https://github.com/gpt-cmdr/ras-commander-fast-dss exists and tag v0.2.0 resolves to commit b0615c4045f69315dc8ef9f81d1c7dc14e5d6535.",
+      "evidence": "papers/ras-commander-fast-dss/manuscript.md:13",
+      "supported": "yes"
+    },
+    {
+      "claim": "The engine reads and writes DSS6 and DSS7 catalogs, regular/irregular time series, paired data, grids, and location records, writes profile records on DSS7 (refusing DSS6 profile writes per tests/python/test_write_profile_location.py and requiring explicit opt-in for unconfirmed DSS6 irregular-pattern writes), imports GRIB2, Stage IV GRIB1, NetCDF, GeoTIFF/ASCII, PRISM BIL/ZIP, SNODAS, and Zarr v2 into DSS grids, and copies or links no HEC code.",
+      "evidence": "papers/ras-commander-fast-dss/manuscript.md:7",
+      "supported": "yes"
+    },
+    {
+      "claim": "ras-commander-fast-dss serves as an optional native Rust DSS backend in ras-commander and in hms-commander (whose default backend at v0.6.1 is Java).",
+      "evidence": "papers/ras-commander-fast-dss/metadata.json:6",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Rust workspace test command is copied verbatim from .github/workflows/ci.yml at v0.2.0.",
+      "evidence": "papers/ras-commander-fast-dss/manuscript.md:17-20",
+      "supported": "yes"
+    },
+    {
+      "claim": "benchmarks/bench_public.py at v0.2.0 is the reproducible synthetic and public-fixture benchmark (with committed parity fixtures under tests/), while upstream README production-corpus timing observations use private inputs and are explicitly marked upstream-reported and unverified by this submission.",
+      "evidence": "papers/ras-commander-fast-dss/manuscript.md:25-27",
+      "supported": "yes"
+    },
+    {
+      "claim": "Companion Lean pack domains/calendar_hinnant_l1code at gpt-cmdr/floodproofs commit e2d0ae9a834db79e1ae60965700f38869870d956 has status HYPOTHESIS and proves theorems over Rust code machine-extracted from a byte-identical copy of crates/dss-core/src/time.rs at v0.2.0 (b0615c40, SHA-256 b1f68b06...) and civil-date code from ras-commander-fast-hdf.",
+      "evidence": "papers/ras-commander-fast-dss/manuscript.md:29-31",
+      "supported": "yes"
+    },
+    {
+      "claim": "Repository LICENSE is MIT while dss-vortex, dss-py, and the Python wheel declare MIT AND BSD-3-Clause, and all seven ported or vendored third-party components in manuscript.md and metadata.json match NOTICE and THIRD_PARTY_NOTICES.md.",
+      "evidence": "papers/ras-commander-fast-dss/manuscript.md:39-49; papers/ras-commander-fast-dss/metadata.json:95-131",
+      "supported": "yes"
+    },
+    {
+      "claim": "Built with substantial LLM assistance (Claude Opus 5.5 co-author trailers and AGENTS.md) and presented as experimental open-source research software with explicit HEC/USACE/FEMA non-affiliation and non-endorsement and no P.E. seal.",
+      "evidence": "papers/ras-commander-fast-dss/manuscript.md:35,53-55",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "license-metadata-precision",
+      "file": "papers/ras-commander-fast-dss/metadata.json",
+      "line": 77,
+      "problem": "software.license is set to 'MIT' (matching the top-level LICENSE and workspace root Cargo.toml), whereas crates/dss-vortex/Cargo.toml, crates/dss-py/Cargo.toml, and pyproject.toml declare 'MIT AND BSD-3-Clause'. manuscript.md:41 already explains this composite license clearly.",
+      "fix": "Optionally set software.license in metadata.json to 'MIT AND BSD-3-Clause' to mirror the Python wheel and dss-vortex crate expression."
+    }
+  ],
+  "lean_in_words": [
+    "No Lean files are attached to this submission folder. The linked companion pack (gpt-cmdr/floodproofs domains/calendar_hinnant_l1code at commit e2d0ae9a834db79e1ae60965700f38869870d956, status HYPOTHESIS pending Linux Tier A CI and cross-family audit) proves 23 Lean 4 statements over Charon/Aeneas-extracted calendar and HEC Julian-day/time routines from a verified byte-identical copy of crates/dss-core/src/time.rs at v0.2.0 together with civil-date functions from ras-commander-fast-hdf; it makes no formal claim about the DSS binary reader, writer, or gridded importer."
+  ],
+  "does_not_show": "That ras-commander-fast-dss reads or writes every HEC-DSS record identically to HEC software, that its tests or public benchmarks pass when re-run, or that the HYPOTHESIS companion Lean pack covers anything beyond extracted calendar and time routines.",
+  "not_checked": [
+    "No cargo test, Python pytest run, or benchmarks/bench_public.py benchmark was executed (read-only inspection only).",
+    "Private production-corpus benchmark inputs and detailed timing figures summarized in the upstream README could not be inspected because those files are not public (explicitly marked unverified in manuscript.md:27).",
+    "The companion Lean 4 proof pack domains/calendar_hinnant_l1code was not compiled or replayed in Lean; only its README status and byte-identical SHA-256 of crates/dss-core/src/time.rs were checked."
+  ]
+}

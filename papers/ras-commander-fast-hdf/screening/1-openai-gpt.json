@@ -1,0 +1,78 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "13bbfc236605daabc45ce54242c356ce2c7f38ff",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "gpt-cmdr/ras-commander-fast-hdf is public. Tag v0.5.2 resolves to 5fbe074a7d0964aa6e7be33bc681cca0aa669843.",
+      "evidence": "manuscript.md:13; GitHub API repos/gpt-cmdr/ras-commander-fast-hdf/commits/v0.5.2 (resolved SHA)",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Rust crate and Python wheel provide qualified native HDF reads with h5py fallback. The package builds for the stated platforms.",
+      "evidence": "gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:README.md:12; gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:README.md:58; gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:python/pyproject.toml:5",
+      "supported": "yes"
+    },
+    {
+      "claim": "The pinned checkout contains the submitted pure Rust test recipe.",
+      "evidence": "gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:.github/workflows/ci.yml:45",
+      "supported": "yes"
+    },
+    {
+      "claim": "The upstream repository supplies committed Rust fixtures, h5py comparison recipes and a performance probe with result checks.",
+      "evidence": "gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:docs/testing.md:25; gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:docs/testing.md:86; gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:scripts/PERF_PROBE.md:23",
+      "supported": "yes"
+    },
+    {
+      "claim": "Zenodo DOI 10.5281/zenodo.23641996 is the CC0 HEC-RAS HDF Test Corpus 1.0.1. Its SHA256SUMS text matches the GitHub v1.0.1 release asset.",
+      "evidence": "gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:docs/testing.md:61; https://zenodo.org/records/23641996 (record metadata and SHA256SUMS)",
+      "supported": "yes"
+    },
+    {
+      "claim": "The calendar companion remains HYPOTHESIS and pins an older HDF revision. The tagged source differs from it only at line 341, outside the extracted ranges.",
+      "evidence": "gpt-cmdr/floodproofs@e2d0ae9a834db79e1ae60965700f38869870d956:domains/calendar_hinnant_l1code/README.md:3; gpt-cmdr/floodproofs@e2d0ae9a834db79e1ae60965700f38869870d956:domains/calendar_hinnant_l1code/spec/extract.lock:17; gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:src/hdf/time.rs:341",
+      "supported": "yes"
+    },
+    {
+      "claim": "The project license is MIT. The crate declares MIT AND ISC, with notices for embedded freestiler-core, the netcdf-rust dependencies and bundled zstd.",
+      "evidence": "gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:LICENSE:1; gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:Cargo.toml:8; gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:vendor/PROVENANCE.json:11; gpt-cmdr/ras-commander-fast-hdf@5fbe074a7d0964aa6e7be33bc681cca0aa669843:THIRD-PARTY-NOTICES.md:35",
+      "supported": "yes"
+    },
+    {
+      "claim": "The submission states experimental research scope, calls for engineering review, and disclaims agency endorsement and a P.E. seal.",
+      "evidence": "manuscript.md:51",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "software-benchmark-reference",
+      "file": "manuscript.md",
+      "line": 25,
+      "problem": "The testing guide gives parity and fixture recipes. The raw speed probe and its comparison settings are documented separately. The README also distinguishes Windows/Linux corpus qualification from the macOS wheel build.",
+      "fix": "Link the pinned scripts/PERF_PROBE.md for a runnable speed check, and state that macOS wheel availability is separate from corpus qualification."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "contributor-credit",
+      "file": "manuscript.md",
+      "line": 35,
+      "problem": "Public upstream commit history corroborates the note about another human co-contributor. The submission does not link the public credit.",
+      "fix": "Add a public contributor acknowledgment or link the corresponding upstream commit while keeping the submitting-author list accurate."
+    }
+  ],
+  "lean_in_words": [
+    "For valid proleptic Gregorian dates, the extracted HEC-DSS and HDF civil-date routines produce the same day count. The calendar conversions round trip within the specified domain.",
+    "On valid civil timestamps in years 1 through 9999, the extracted HDF millisecond arithmetic agrees with the stated integer formula. The integer inverse recovers the fields, and the ordering statement is for the specified lexicographic relation.",
+    "The HEC time statements cover epoch conversion and 24:00 rollover under the stated integer bounds. The pack reports local Lean checks and labels its status HYPOTHESIS while Tier A CI and cross-family audit are pending."
+  ],
+  "does_not_show": "The cited equivalence is limited to qualified methods and fixtures, and macOS wheel availability alone does not establish corpus parity. The companion theorems concern extracted calendar routines and do not verify the HDF reader or shipped binaries.",
+  "not_checked": [
+    "Test, benchmark and parity execution. The evidence review used public files and published results.",
+    "Independent confirmation that the named author read the final submission. The PR was opened by the repository owner and the public package provenance supports attribution.",
+    "Lean replay, extraction regeneration, Tier A job results and cross-family audit beyond the pinned pack's stated status. The referenced HDF source files were compared line by line."
+  ]
+}
