@@ -1,0 +1,118 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "ras-commander-fast-hdf",
+  "type": "software",
+  "title": "ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files",
+  "abstract": "ras-commander-fast-hdf is a Rust crate and Python extension that reads HEC-RAS plan, geometry, terrain and land-cover HDF files for ras-commander. This submission pins release v0.5.2. Its test documentation describes Rust tests on committed fixtures, parity tests against h5py, and a public, hashed HDF test corpus archived on Zenodo.",
+  "plain_summary": "A fast reader for HEC-RAS output files, written in Rust and used by ras-commander in place of the general-purpose h5py library where it has been qualified. Where it refuses a read, ras-commander falls back to h5py.",
+  "does_not_show": "That every HEC-RAS HDF file reads identically. The repository states identity with h5py for the qualified methods and files only; this submission did not re-run those checks.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "0009-0009-3288-8204",
+      "affiliation": "CLB Engineering Corporation"
+    }
+  ],
+  "conflicts": "The author develops this software at CLB Engineering Corporation, which publishes it as open source. No agency or vendor named here has reviewed this submission.",
+  "topics": [
+    "hydraulics",
+    "HEC-RAS",
+    "HDF5",
+    "Rust",
+    "file formats"
+  ],
+  "engines": [
+    {
+      "name": "HEC-RAS",
+      "version": null,
+      "commit": null,
+      "maintainer_contact": null
+    }
+  ],
+  "lean": {
+    "answer": "in-progress",
+    "reason": "A companion Lean 4 pack (linked as software.companion_proof_pack) covers machine-extracted calendar functions only; its status is HYPOTHESIS. No Lean files are attached to this folder.",
+    "suggested_first_theorem": null
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "Release described: `v0.5.2`, commit `5fbe074a7d0964aa6e7be33bc681cca0aa669843` (https://github.com/gpt-cmdr/ras-commander-fast-hdf/tree/v0.5.2).",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/tree/v0.5.2"
+      ],
+      "does_not_show": "Only that this tag resolves to this commit in the public repository."
+    }
+  ],
+  "rerun": "cargo test --locked --no-default-features --features catalog,hdf,mesh,results",
+  "self_check": {
+    "checked": [
+      "Repository visibility, default branch, release list and tag-to-commit mapping read live from the GitHub API on 2026-12-11.",
+      "Licence read from the LICENSE file at the pinned tag; package licence expressions read from Cargo.toml or NOTICE files at the same tag.",
+      "test_command copied from a CI workflow or developer document at the pinned tag; it was not run for this submission.",
+      "AI assistance read from co-author trailers in the 100 most recent commits on the default branch and from agent instruction files in the repository.",
+      "Every https link in this folder was opened and resolves to public content."
+    ],
+    "unsure": [
+      "No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own.",
+      "The companion Lean pack is labelled HYPOTHESIS by its own README until its CI and audit gates pass.",
+      "The repository history records a second human contributor; only the submitting author is credited here."
+    ],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "This submission's metadata and note were drafted by an AI coding agent (Claude Opus 5.5) from facts read live from the public repository, and are to be reviewed by the author before posting. The software itself was built with LLM assistance as described in software.llm_assistance.",
+    "builder_families": [
+      "claude"
+    ]
+  },
+  "software": {
+    "repository_url": "https://github.com/gpt-cmdr/ras-commander-fast-hdf",
+    "commit_or_tag": "v0.5.2",
+    "license": "MIT",
+    "language": "Rust, Python",
+    "test_command": "cargo test --locked --no-default-features --features catalog,hdf,mesh,results",
+    "llm_assistance": {
+      "used": true,
+      "parts": [
+        "code",
+        "docs",
+        "tests"
+      ],
+      "tools_used": [
+        "Claude Code (Claude Opus 5.5, Claude Fable 5.1)"
+      ],
+      "statement": "Of the 100 most recent commits on the default branch, most carry co-author trailers naming Claude Opus 5.5 (one names Claude Fable 5.1). The repository ships AGENTS.md and CLAUDE.md. Its history also records commits co-authored by another human contributor. Changes are checked by the repository's CI tests and by the author before release."
+    },
+    "companion_proof_pack": "https://github.com/gpt-cmdr/floodproofs/tree/e2d0ae9a834db79e1ae60965700f38869870d956/domains/calendar_hinnant_l1code",
+    "parity_benchmark": "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/v0.5.2/docs/testing.md",
+    "experimental_or_regulatory_scope": "Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.",
+    "third_party": [
+      {
+        "name": "freestiler-core (embedded source, modified)",
+        "license": "MIT AND ISC",
+        "url": "https://github.com/walkerke/freestiler"
+      },
+      {
+        "name": "hdf5-reader and hdf5-core 0.12.1 (netcdf-rust)",
+        "license": "MIT OR Apache-2.0",
+        "url": "https://github.com/roteiro-gis/netcdf-rust"
+      },
+      {
+        "name": "zstd C library, bundled by zstd-sys (BSD-3-Clause elected)",
+        "license": "BSD-3-Clause OR GPL-2.0",
+        "url": "https://github.com/facebook/zstd"
+      }
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}

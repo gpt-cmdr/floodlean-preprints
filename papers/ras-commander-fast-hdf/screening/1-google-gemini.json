@@ -1,0 +1,68 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "13bbfc236605daabc45ce54242c356ce2c7f38ff",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Public repository https://github.com/gpt-cmdr/ras-commander-fast-hdf exists and tag v0.5.2 resolves to commit 5fbe074a7d0964aa6e7be33bc681cca0aa669843.",
+      "evidence": "papers/ras-commander-fast-hdf/manuscript.md:13",
+      "supported": "yes"
+    },
+    {
+      "claim": "The crate reads HEC-RAS plan, geometry, terrain, and land-cover HDF files, builds Python wheels for Windows x64, Linux x64, and macOS arm64, and falls back to h5py in ras-commander's default auto mode.",
+      "evidence": "papers/ras-commander-fast-hdf/manuscript.md:7",
+      "supported": "yes"
+    },
+    {
+      "claim": "The test command is copied verbatim from .github/workflows/ci.yml and docs/testing.md at v0.5.2.",
+      "evidence": "papers/ras-commander-fast-hdf/manuscript.md:17-20",
+      "supported": "yes"
+    },
+    {
+      "claim": "docs/testing.md at v0.5.2 documents Rust tests, h5py parity suites, and points to gpt-cmdr/ras-hdf-test-corpus v1.0.1, archived on Zenodo under CC0-1.0 as DOI 10.5281/zenodo.23641996.",
+      "evidence": "papers/ras-commander-fast-hdf/manuscript.md:25-27",
+      "supported": "yes"
+    },
+    {
+      "claim": "Companion Lean pack domains/calendar_hinnant_l1code at gpt-cmdr/floodproofs commit e2d0ae9a834db79e1ae60965700f38869870d956 has status HYPOTHESIS, pins fast-hdf commit 7e9428b3, and src/hdf/time.rs differs by only one line (line 341, a module path) outside the extracted line ranges (20, 43-54, 61-93, 132-138, 156).",
+      "evidence": "papers/ras-commander-fast-hdf/manuscript.md:29-31",
+      "supported": "yes"
+    },
+    {
+      "claim": "Repository LICENSE is MIT, Cargo.toml declares MIT AND ISC due to embedded modified freestiler-core source, and THIRD-PARTY-NOTICES.md credits freestiler-core (MIT AND ISC), hdf5-reader/hdf5-core 0.12.1 (MIT OR Apache-2.0), and bundled zstd C library (BSD-3-Clause OR GPL-2.0, BSD-3-Clause elected).",
+      "evidence": "papers/ras-commander-fast-hdf/manuscript.md:39-45",
+      "supported": "yes"
+    },
+    {
+      "claim": "Built with substantial LLM assistance (Claude Opus 5.5 and one Claude Fable 5.1 co-author trailer; AGENTS.md and CLAUDE.md present) and includes commits co-authored by a second human contributor.",
+      "evidence": "papers/ras-commander-fast-hdf/manuscript.md:35",
+      "supported": "yes"
+    },
+    {
+      "claim": "Experimental open-source research software with no FEMA, USACE, or agency endorsement and no P.E. seal; parity is stated only for qualified methods and files and was not re-run here.",
+      "evidence": "papers/ras-commander-fast-hdf/manuscript.md:49-51",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "license-metadata-precision",
+      "file": "papers/ras-commander-fast-hdf/metadata.json",
+      "line": 76,
+      "problem": "software.license is set to 'MIT' (matching the repository LICENSE file and python/pyproject.toml), whereas Cargo.toml declares 'MIT AND ISC' because of embedded freestiler-core source. manuscript.md:41 and software.third_party[0] already disclose this transparently.",
+      "fix": "Optionally update software.license in metadata.json to 'MIT AND ISC' so the structured SPDX field matches Cargo.toml."
+    }
+  ],
+  "lean_in_words": [
+    "No Lean files are attached to this submission folder. The linked companion pack (gpt-cmdr/floodproofs domains/calendar_hinnant_l1code, epistemic status HYPOTHESIS pending Tier A CI and cross-family audit) covers only machine-extracted (Charon/Aeneas) proleptic-Gregorian civil-date functions from src/hdf/time.rs at earlier commit 7e9428b3 (whose diff to v0.5.2 is verified as one module-path line at line 341 outside extracted ranges) and HEC-time functions from ras-commander-fast-dss; it makes no formal claim about the HDF5 reader as a whole."
+  ],
+  "does_not_show": "That every HEC-RAS HDF file reads identically to h5py, that the Rust tests or benchmarks pass when re-run, or that the HYPOTHESIS companion Lean pack has passed Tier A CI or covers any code outside civil-date functions.",
+  "not_checked": [
+    "No cargo test, benchmark, or h5py parity suite in gpt-cmdr/ras-commander-fast-hdf was executed (read-only inspection only).",
+    "The companion Lean 4 proof pack domains/calendar_hinnant_l1code was not compiled or replayed in Lean; only its README status and the upstream src/hdf/time.rs diff were verified.",
+    "Contents of the Zenodo archive (DOI 10.5281/zenodo.23641996) were not downloaded; only DOI resolution, title/version metadata, and CC0-1.0 licence metadata were verified."
+  ]
+}
