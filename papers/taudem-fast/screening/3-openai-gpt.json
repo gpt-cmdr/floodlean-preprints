@@ -1,0 +1,58 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "09e3afdab86b77999d11c102275de40e365258ad",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The submission pins a public TauDEM-fast commit after v0.1.2. The Rust port retains upstream TauDEM's GPL-3.0-only licence and credits David Tarboton and Utah State University.",
+      "evidence": "manuscript.md:13 | manuscript.md:43 | metadata.json:77 | https://github.com/gpt-cmdr/TauDEM-fast/commit/56da9fc1cb0755bfcef351e2af0322b4c35d5d14 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/rust/Cargo.toml#L6 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/THIRD_PARTY_NOTICES.md#L13",
+      "supported": "yes"
+    },
+    {
+      "claim": "RAS Commander and HMS Commander declare TauDEM-fast by default on Windows x64 and Linux x86_64. Automatic selection can use C++ TauDEM when the Rust executable or requested capability is unavailable.",
+      "evidence": "manuscript.md:7 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/setup.py#L31 | https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/ras_commander/terrain/RasTauDem.py#L16 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/pyproject.toml#L45 | https://github.com/gpt-cmdr/hms-commander/blob/6ffe92fc365857765e4a0f5741cb874656936fb2/hms_commander/HmsTauDEM.py#L27",
+      "supported": "yes"
+    },
+    {
+      "claim": "The pinned repository provides the release-profile Rust test recipe and reports bounded comparisons with TauDEM 5.5.0 and Windows TauDEM 5.3.7, with known format differences.",
+      "evidence": "manuscript.md:17 | manuscript.md:33 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/.github/workflows/ci.yml#L86 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/README.md#L95 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/bench/results/wp-d6-dinfinity-delineate-2026-12.md#L24 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/bench/results/wp-d2-streamnet-2026-12.md#L44",
+      "supported": "yes"
+    },
+    {
+      "claim": "Both submission files give terrio-crs 0.3.1 a separate MIT entry with EPSG/PROJ attribution. The taudem-fast-terrio 0.10.1 entry retains its declared MIT AND MPL-2.0 AND Apache-2.0 expression and names the GeoTIFF and Parquet features and the excluded pointcloud feature.",
+      "evidence": "manuscript.md:48 | manuscript.md:49 | metadata.json:105 | metadata.json:110 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/rust/Cargo.toml#L31 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/THIRD_PARTY_NOTICES.md#L32-L66 | https://crates.io/api/v1/crates/taudem-fast-terrio/0.10.1 | https://crates.io/api/v1/crates/terrio-crs/0.3.1",
+      "supported": "yes"
+    },
+    {
+      "claim": "The pinned release and wheel packaging scripts stage the 15-file notice bundle.",
+      "evidence": "manuscript.md:45 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/tests/test_wheel_notices.py#L22-L77 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/scripts/release/build-wheels.py#L39 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/scripts/release/build-wheels.py#L155 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/scripts/release/build-release.ps1#L65 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/scripts/release/build-release.sh#L53",
+      "supported": "yes"
+    },
+    {
+      "claim": "The submission discloses that the published v0.1.2 wheels predate the expanded notice bundle. Inspection of both PyPI wheels found only the project and upstream TauDEM licence files in their notice directories.",
+      "evidence": "manuscript.md:13 | metadata.json:60 | https://pypi.org/project/taudem-fast/0.1.2/#files | https://github.com/gpt-cmdr/TauDEM-fast/pull/16",
+      "supported": "yes"
+    },
+    {
+      "claim": "The corrected self_check.unsure entry cites PR #16 run 48922061211 for the successful Windows and Linux archive builds and records that the PyPI wheel job was skipped. The PR reports separate Windows and Linux fixture-wheel verification, and the pinned tests verify notice contents, license metadata and RECORD digests for wheels built from dummy release archives.",
+      "evidence": "metadata.json:60 | https://github.com/gpt-cmdr/TauDEM-fast/actions/runs/48922061211 | https://api.github.com/repos/gpt-cmdr/TauDEM-fast/actions/runs/48922061211/jobs | https://github.com/gpt-cmdr/TauDEM-fast/pull/16 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/tests/test_wheel_notices.py#L95-L175 | https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/tests/test_wheel_notices.py#L215-L251",
+      "supported": "yes"
+    },
+    {
+      "claim": "The submission limits parity to tested workflows and fixtures and discloses the absence of agency approval and a P.E. seal.",
+      "evidence": "manuscript.md:33 | manuscript.md:54 | manuscript.md:56 | metadata.json:97",
+      "supported": "yes"
+    }
+  ],
+  "findings": [],
+  "lean_in_words": [],
+  "does_not_show": "The reported comparisons cover selected tools, workflows and fixtures. The notice tests cover fixture wheels, and the published v0.1.2 wheels predate the expanded bundle.",
+  "not_checked": [
+    "The Rust tests, fixture-wheel tests and parity benchmarks were reviewed as source or reported evidence without independent execution.",
+    "Personal confirmation that the named author read the final manuscript.",
+    "The reported total of 166 runtime dependencies was not independently regenerated from both target-specific Cargo graphs.",
+    "A subsequent publicly distributed wheel carrying the revised bundle was outside this rescreen."
+  ]
+}
