@@ -9,7 +9,7 @@ Read it at [floodproofs.com](https://floodproofs.com/). Proof packs that pass th
 
 > Prepare this work for FloodProofs, a preprint service for flood science. Clone https://github.com/gpt-cmdr/floodproofs-preprints and follow its AGENTS.md. Build the submission from my files. Use only what is in my files; if something is missing, leave it out and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree.
 
-The only thing you must send is the work itself, on a flood-science topic. A name, an abstract, a Lean proof and everything else are welcome and optional.
+The only thing you must send is the work itself, on a flood-science or flood-science GIS topic (hydraulics, hydrology, DEM/terrain routing, flood inundation mapping, gridded precipitation/meteorology rasters, EO/SAR flood mapping, and hydraulic mesh/vector geometry; general GIS unrelated to water or flood hazards is out of scope). A name, an abstract, a Lean proof and everything else are welcome and optional.
 
 **Only have a proof?** One `.lean` file is a complete submission. No paper is needed.
 
