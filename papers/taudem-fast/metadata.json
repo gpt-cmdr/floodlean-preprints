@@ -3,7 +3,7 @@
   "slug": "taudem-fast",
   "type": "software",
   "title": "TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis",
-  "abstract": "TauDEM-fast is a GPL-3.0-only Rust port of TauDEM (Terrain Analysis Using Digital Elevation Models) by David Tarboton, Utah State University. It fills depressions, routes flow, accumulates contributing area and delineates stream networks and catchments from GeoTIFF DEMs in one process with Rust threads, without MPI, GDAL or Python. This submission pins release v0.1.2.",
+  "abstract": "TauDEM-fast is a GPL-3.0-only Rust port of TauDEM (Terrain Analysis Using Digital Elevation Models) by David Tarboton, Utah State University. It fills depressions, routes flow, accumulates contributing area and delineates stream networks and catchments from GeoTIFF DEMs in one process with Rust threads, without MPI, GDAL or Python. This submission pins main commit 56da9fc1 (following tagged release v0.1.2, adding comprehensive third-party dependency notices for release archives and wheels).",
   "plain_summary": "A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM's algorithms are David Tarboton's; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.",
   "does_not_show": "That every TauDEM tool is ported or matches C++ TauDEM on every input. The README lists tools available only in upstream C++ and documents known format differences.",
   "credit": "named",
@@ -39,11 +39,11 @@
   "claims": [
     {
       "id": "C01",
-      "quote": "Release described: `v0.1.2`, commit `2c3b4f14671328a59359cb4ff808aeb6a46f10a2` (https://github.com/gpt-cmdr/TauDEM-fast/tree/v0.1.2).",
+      "quote": "Commit described: `56da9fc1cb0755bfcef351e2af0322b4c35d5d14` on `main` (https://github.com/gpt-cmdr/TauDEM-fast/tree/56da9fc1cb0755bfcef351e2af0322b4c35d5d14), following tagged release `v0.1.2` (`2c3b4f14671328a59359cb4ff808aeb6a46f10a2`) and adding `THIRD_PARTY_NOTICES.md` and verbatim `licenses/` bundling across Windows x64 and Linux x86_64 release archives and PyPI wheels (`PR #16`).",
       "evidence": [
-        "https://github.com/gpt-cmdr/TauDEM-fast/tree/v0.1.2"
+        "https://github.com/gpt-cmdr/TauDEM-fast/tree/56da9fc1cb0755bfcef351e2af0322b4c35d5d14"
       ],
-      "does_not_show": "Only that this tag resolves to this commit in the public repository."
+      "does_not_show": "Only that this commit exists in the public repository on main."
     }
   ],
   "rerun": "cargo test --manifest-path rust/Cargo.toml --locked --release",
@@ -56,7 +56,8 @@
       "Every https link in this folder was opened and resolves to public content."
     ],
     "unsure": [
-      "No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own."
+      "No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own.",
+      "Previously published v0.1.2 PyPI wheels predated PR #16's 15-file notice bundle; the updated wheel notice bundle is verified in CI at the pinned main commit and will ship in the next tagged release."
     ],
     "read_by_author": null
   },
@@ -73,7 +74,7 @@
   },
   "software": {
     "repository_url": "https://github.com/gpt-cmdr/TauDEM-fast",
-    "commit_or_tag": "v0.1.2",
+    "commit_or_tag": "56da9fc1cb0755bfcef351e2af0322b4c35d5d14",
     "license": "GPL-3.0-only",
     "language": "Rust",
     "test_command": "cargo test --manifest-path rust/Cargo.toml --locked --release",
@@ -92,13 +93,23 @@
       "statement": "Of the 100 most recent commits on the default branch, co-author trailers name Claude Opus 5.5 (most), GPT-6.2 Sol (Codex) and Gemini 4 Neon. The repository ships AGENTS.md, CLAUDE.md and .claude/. Changes are checked by the repository's CI tests and by the author before release."
     },
     "companion_proof_pack": null,
-    "parity_benchmark": "https://github.com/gpt-cmdr/TauDEM-fast/blob/v0.1.2/README.md#parity-with-upstream-taudem",
+    "parity_benchmark": "https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/README.md#parity-with-upstream-taudem",
     "experimental_or_regulatory_scope": "Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.",
     "third_party": [
       {
         "name": "TauDEM (Terrain Analysis Using Digital Elevation Models), David Tarboton, Utah State University",
         "license": "GPL-3.0-only",
         "url": "https://github.com/dtarb/TauDEM"
+      },
+      {
+        "name": "taudem-fast-terrio 0.10.1 and terrio-crs 0.3.1 (CLB Engineering Corporation fork of opengeos/terrio; Qiusheng Wu & Terrio contributors; compiled with default-features=false, features=[geotiff, parquet], excluding MPL-2.0 pointcloud)",
+        "license": "MIT AND MPL-2.0 AND Apache-2.0",
+        "url": "https://github.com/CLB-Engineering-Corporation/terrio"
+      },
+      {
+        "name": "Compiled Rust dependency notices (snap 1.1.2, lz4_flex 0.14.2, arrow/parquet 59.3.3, brotli 8.0.4, encoding_rs 0.8.44, jpeg-encoder 0.7.1, libm 0.2.16 exp2, and remaining MIT crates in THIRD_PARTY_NOTICES.md)",
+        "license": "BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0 AND IJG",
+        "url": "https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/THIRD_PARTY_NOTICES.md"
       }
     ]
   },
