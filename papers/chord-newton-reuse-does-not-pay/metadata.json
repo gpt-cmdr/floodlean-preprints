@@ -19,10 +19,10 @@
         "software",
         "investigation"
       ],
-      "consent": null
+      "consent": "Confirmed by William M. Katzenmeyer (@gpt-cmdr) on 2026-12-11 for named authorship and public posting on FloodProofs."
     }
   ],
-  "conflicts": "The author maintains the solver that was tested and FloodLean itself.",
+  "conflicts": "The author maintains the solver that was tested and FloodProofs itself.",
   "topics": [
     "2d-diffusion-wave",
     "sparse-solvers",
@@ -38,7 +38,7 @@
   ],
   "lean": {
     "answer": "does-not-fit",
-    "reason": "The main claim is about measured running time. A related Lean pack, domains/faer_direct_accel in gpt-cmdr/floodlean, bounds the distance between two answers under a condition we have not checked for these runs.",
+    "reason": "The main claim is about measured running time. A related Lean pack, domains/faer_direct_accel in gpt-cmdr/floodproofs, bounds the distance between two answers under a condition we have not checked for these runs.",
     "suggested_first_theorem": null
   },
   "claims": [
@@ -88,7 +88,7 @@
       "The explanation of why it fails is reasoning, not measurement.",
       "The 30 x 30 results have no log and are marked as such."
     ],
-    "read_by_author": null
+    "read_by_author": true
   },
   "about_work": null,
   "maintainer_material": "none",
