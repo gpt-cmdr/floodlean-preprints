@@ -1,0 +1,60 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "83de652532dbae51f358d982d0d219ce04cace91",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Public repository https://github.com/gpt-cmdr/ras-commander-fast-map exists and tag v0.25.0 resolves to commit 1c5763a8ca6442b36f815b37c46b2bd876e6e316.",
+      "evidence": "papers/ras-commander-fast-map/manuscript.md:13",
+      "supported": "yes"
+    },
+    {
+      "claim": "The engine rasterizes computed physical 2D HEC-RAS cells into Depth and WSE maps on horizontal or sloping surfaces without running the hydraulic solver or linking GDAL; ordinary qualified 2D mapping rejects 1D river/cross-section geometry, while separate opt-in 1D and coupled diagnostic routes require allow_unqualified=True and remain explicitly unqualified.",
+      "evidence": "papers/ras-commander-fast-map/manuscript.md:7,49; papers/ras-commander-fast-map/metadata.json:8",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Rust test command cargo test --locked --all-targets is copied verbatim from .github/workflows/ci.yml at v0.25.0.",
+      "evidence": "papers/ras-commander-fast-map/manuscript.md:17-20",
+      "supported": "yes"
+    },
+    {
+      "claim": "docs/benchmarks.md at v0.25.0 provides a runnable synthetic benchmark and a named public HEC-RAS example alongside historical v0.11.0 campaign figures whose archived artifacts are private (explicitly labeled maintainer-reported and not independently replayable from the public tree), documenting fixture, versions, options, hardware, clock boundary, and parity gates.",
+      "evidence": "papers/ras-commander-fast-map/manuscript.md:25-27",
+      "supported": "yes"
+    },
+    {
+      "claim": "Repository LICENSE is MIT, Cargo.toml declares MIT AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0, and manuscript.md and software.third_party accurately credit RAS2FIM-2D Step05 (UT Austin, BSD-3-Clause), SciPy (BSD-3-Clause), the CLB fork of terrio 0.10.0 at 47580aa1255e86529fa234ac5d890d1ce8dc0f25 (geotiff-only MIT use vs broader manifest), the GDAL v3.13.3 scanline rasterizer adaptation via terrio::ops::rasterize (MIT), wbvector/wbraster (MIT OR Apache-2.0), clipper2-rust 1.2.0 (BSL-1.0), and solidmesh-clipper 0.2.0 classic core with Angus Johnson Clipper 6.2.1 rev 482 and Microsoft reference-source sort adaptations (BSD-2-Clause AND BSL-1.0 AND MIT).",
+      "evidence": "papers/ras-commander-fast-map/manuscript.md:35-45; papers/ras-commander-fast-map/metadata.json:93-129",
+      "supported": "yes"
+    },
+    {
+      "claim": "Built with substantial LLM assistance (Claude Opus 5.5 and Claude Sonnet 5.5 co-author trailers; AGENTS.md and CLAUDE.md present).",
+      "evidence": "papers/ras-commander-fast-map/manuscript.md:31",
+      "supported": "yes"
+    },
+    {
+      "claim": "Experimental open-source research software with no FEMA, USACE, or agency review/endorsement and no P.E. seal.",
+      "evidence": "papers/ras-commander-fast-map/manuscript.md:51",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "license-metadata-precision",
+      "file": "papers/ras-commander-fast-map/metadata.json",
+      "line": 75,
+      "problem": "software.license is set to 'MIT' (matching the top-level LICENSE file), whereas Cargo.toml:5 declares 'MIT AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0' (already disclosed in manuscript.md:37).",
+      "fix": "Optionally update software.license in metadata.json to 'MIT AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0' to match Cargo.toml:5."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "That ras-commander-fast-map reproduces HEC-RAS RASMapper output on arbitrary models or terrain mosaics, that its opt-in 1D and coupled diagnostic routes are qualified, or that its tests and benchmarks pass when re-run.",
+  "not_checked": [
+    "No cargo test, optional GPU feature test, or synthetic/RASMapper benchmark in gpt-cmdr/ras-commander-fast-map was executed (read-only inspection only).",
+    "Private archived artifacts from the historical v0.11.0 performance rerun referenced in docs/benchmarks.md could not be inspected (explicitly disclosed as private and maintainer-reported in manuscript.md:27)."
+  ]
+}
