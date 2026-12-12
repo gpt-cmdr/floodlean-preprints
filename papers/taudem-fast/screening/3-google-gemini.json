@@ -1,0 +1,56 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "09e3afdab86b77999d11c102275de40e365258ad",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Public repository https://github.com/gpt-cmdr/TauDEM-fast (a fork of dtarb/TauDEM retaining upstream C++ source and licence files) exists, and pinned main commit 56da9fc1cb0755bfcef351e2af0322b4c35d5d14 follows tagged release v0.1.2 (2c3b4f14671328a59359cb4ff808aeb6a46f10a2), adding THIRD_PARTY_NOTICES.md and the 15-file licenses/ notice bundle across Windows x64 and Linux x86_64 release archives and PyPI wheels (PR #16) while disclosing that previously published v0.1.2 PyPI wheels predated PR #16.",
+      "evidence": "papers/taudem-fast/manuscript.md:7-13",
+      "supported": "yes"
+    },
+    {
+      "claim": "self_check.unsure accurately distinguishes PR #16's release workflow run 48922061211 (which built Windows and Linux release archives and skipped its PyPI wheel publish job) from wheel notice bundling verification reported on fixture wheels in PR #16 (tests/test_wheel_notices.py), noting that the updated bundle will ship in the next tagged release.",
+      "evidence": "papers/taudem-fast/metadata.json:60",
+      "supported": "yes"
+    },
+    {
+      "claim": "TauDEM-fast provides pitremove, d8flowdir, aread8, dinfdistdown (including HAND), stream-network and catchment tools, and a fused pipeline in a single Rust executable without MPI, GDAL, or Python; ras-commander and hms-commander install its wheels by default on Windows x64 and Linux x86_64 and fall back to C++ TauDEM elsewhere.",
+      "evidence": "papers/taudem-fast/manuscript.md:7",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Rust test command (from .github/workflows/ci.yml), Python wheel/release notice unit-test command (tests/test_wheel_notices.py), and README.md#parity-with-upstream-taudem output comparisons against C++ TauDEM 5.5.0 and Windows TauDEM 5.3.7 (including documented format differences such as DBF header dates and signed zero on flat D8 slopes) match the repository at 56da9fc1cb0755bfcef351e2af0322b4c35d5d14, with no test, benchmark, or parity figure claimed re-run.",
+      "evidence": "papers/taudem-fast/manuscript.md:17-33",
+      "supported": "yes"
+    },
+    {
+      "claim": "Built with substantial LLM coding assistance (co-author trailers naming Claude Opus 5.5, GPT-6.2 Sol (Codex), and Gemini 4 Neon alongside human contributors; AGENTS.md, CLAUDE.md, and .claude/ present).",
+      "evidence": "papers/taudem-fast/manuscript.md:37",
+      "supported": "yes"
+    },
+    {
+      "claim": "Licensed under GPL-3.0-only (matching LICENSE, untouched license.txt with no 'or any later version' clause, and rust/Cargo.toml), crediting TauDEM to David Tarboton, Utah State University (https://github.com/dtarb/TauDEM) and Tarboton (1997, Water Resources Research 33(2), 309-319).",
+      "evidence": "papers/taudem-fast/manuscript.md:41-43",
+      "supported": "yes"
+    },
+    {
+      "claim": "THIRD_PARTY_NOTICES.md and staged licenses/ files (packaged by scripts/release/build-wheels.py, build-release.ps1, and build-release.sh) separately document taudem-fast-terrio 0.10.1 (CLB-Engineering-Corporation/terrio fork of opengeos/terrio at a2bc99859cba4d97d5412a7c4485eabfda5ab3a4, MIT AND MPL-2.0 AND Apache-2.0, compiled with default-features=false and features=[geotiff, parquet] excluding MPL-2.0 pointcloud), terrio-crs 0.3.1 (MIT on crates.io, always-enabled CRS dependency matching licenses/taudem-fast-terrio/LICENSE with EPSG/PROJ 9.9.0 attribution for data/datum_anchor_epochs.tsv), and verbatim binary-distribution notices for snap 1.1.2, lz4_flex 0.14.2, arrow/parquet 59.3.3, brotli 8.0.4, encoding_rs 0.8.44, jpeg-encoder 0.7.1, and libm 0.2.16 (including David Schultz exp2 BSD-2-Clause), matching metadata.json software.third_party.",
+      "evidence": "papers/taudem-fast/manuscript.md:45-50",
+      "supported": "yes"
+    },
+    {
+      "claim": "Not every upstream C++ TauDEM tool is ported or guaranteed identical on every input, and the package is experimental open-source research software with no FEMA, USACE, or agency review or endorsement and no P.E. seal.",
+      "evidence": "papers/taudem-fast/manuscript.md:54-56",
+      "supported": "yes"
+    }
+  ],
+  "findings": [],
+  "lean_in_words": [],
+  "does_not_show": "That every upstream C++ TauDEM tool is ported, that TauDEM-fast matches C++ TauDEM on every possible DEM input, or that the Rust test suite, fixture-wheel notice unit tests, and linked benchmark comparisons pass when re-run (no code was executed during this screening).",
+  "not_checked": [
+    "No cargo test, Python unittest, release script, or benchmark comparison against C++ TauDEM 5.5.0 / 5.3.7 was executed (read-only inspection only).",
+    "Binary release artifacts on PyPI, crates.io, and GitHub Releases were not downloaded or executed, and no published PyPI wheel yet carries the post-v0.1.2 15-file notice bundle."
+  ]
+}
