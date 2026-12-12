@@ -1,0 +1,110 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "taudem-fast",
+  "type": "software",
+  "title": "TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis",
+  "abstract": "TauDEM-fast is a GPL-3.0-only Rust port of TauDEM (Terrain Analysis Using Digital Elevation Models) by David Tarboton, Utah State University. It fills depressions, routes flow, accumulates contributing area and delineates stream networks and catchments from GeoTIFF DEMs in one process with Rust threads, without MPI, GDAL or Python. This submission pins release v0.1.2.",
+  "plain_summary": "A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM's algorithms are David Tarboton's; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.",
+  "does_not_show": "That every TauDEM tool is ported or matches C++ TauDEM on every input. The README lists tools available only in upstream C++ and documents known format differences.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "0009-0009-3288-8204",
+      "affiliation": "CLB Engineering Corporation"
+    }
+  ],
+  "conflicts": "The author develops this software at CLB Engineering Corporation, which publishes it as open source. No agency or vendor named here has reviewed this submission.",
+  "topics": [
+    "hydrology",
+    "terrain analysis",
+    "DEM",
+    "watershed delineation",
+    "Rust"
+  ],
+  "engines": [
+    {
+      "name": "TauDEM",
+      "version": "5.5.0",
+      "commit": null,
+      "maintainer_contact": "https://github.com/dtarb/TauDEM"
+    }
+  ],
+  "lean": {
+    "answer": null,
+    "reason": null,
+    "suggested_first_theorem": null
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "Release described: `v0.1.2`, commit `2c3b4f14671328a59359cb4ff808aeb6a46f10a2` (https://github.com/gpt-cmdr/TauDEM-fast/tree/v0.1.2).",
+      "evidence": [
+        "https://github.com/gpt-cmdr/TauDEM-fast/tree/v0.1.2"
+      ],
+      "does_not_show": "Only that this tag resolves to this commit in the public repository."
+    }
+  ],
+  "rerun": "cargo test --manifest-path rust/Cargo.toml --locked --release",
+  "self_check": {
+    "checked": [
+      "Repository visibility, default branch, release list and tag-to-commit mapping read live from the GitHub API on 2026-12-11.",
+      "Licence read from the LICENSE file at the pinned tag; package licence expressions read from Cargo.toml or NOTICE files at the same tag.",
+      "test_command copied from a CI workflow or developer document at the pinned tag; it was not run for this submission.",
+      "AI assistance read from co-author trailers in the 100 most recent commits on the default branch and from agent instruction files in the repository.",
+      "Every https link in this folder was opened and resolves to public content."
+    ],
+    "unsure": [
+      "No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own."
+    ],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "This submission's metadata and note were drafted by an AI coding agent (Claude Opus 5.5) from facts read live from the public repository, and are to be reviewed by the author before posting. The software itself was built with LLM assistance as described in software.llm_assistance.",
+    "builder_families": [
+      "claude",
+      "gpt",
+      "gemini"
+    ]
+  },
+  "software": {
+    "repository_url": "https://github.com/gpt-cmdr/TauDEM-fast",
+    "commit_or_tag": "v0.1.2",
+    "license": "GPL-3.0-only",
+    "language": "Rust",
+    "test_command": "cargo test --manifest-path rust/Cargo.toml --locked --release",
+    "llm_assistance": {
+      "used": true,
+      "parts": [
+        "code",
+        "docs",
+        "tests"
+      ],
+      "tools_used": [
+        "Claude Code (Claude Opus 5.5)",
+        "Codex (GPT-6.2 Sol)",
+        "Gemini 4 Neon"
+      ],
+      "statement": "Of the 100 most recent commits on the default branch, co-author trailers name Claude Opus 5.5 (most), GPT-6.2 Sol (Codex) and Gemini 4 Neon. The repository ships AGENTS.md, CLAUDE.md and .claude/. Changes are checked by the repository's CI tests and by the author before release."
+    },
+    "companion_proof_pack": null,
+    "parity_benchmark": "https://github.com/gpt-cmdr/TauDEM-fast/blob/v0.1.2/README.md#parity-with-upstream-taudem",
+    "experimental_or_regulatory_scope": "Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.",
+    "third_party": [
+      {
+        "name": "TauDEM (Terrain Analysis Using Digital Elevation Models), David Tarboton, Utah State University",
+        "license": "GPL-3.0-only",
+        "url": "https://github.com/dtarb/TauDEM"
+      }
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}
