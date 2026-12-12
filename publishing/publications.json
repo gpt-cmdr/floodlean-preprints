@@ -17,6 +17,24 @@
       "doi": null,
       "status": "current",
       "status_reason": null
+    },
+    {
+      "id": "FL-2026-0002",
+      "slug": "chord-newton-reuse-does-not-pay",
+      "version": "1.0",
+      "type": "refutation",
+      "title": "Reusing a Cholesky factor inside the inner Newton loop does not pay in a 2D diffusion-wave solver",
+      "url": "https://floodproofs.com/papers/chord-newton-reuse-does-not-pay.html",
+      "source_repo": "gpt-cmdr/floodproofs-preprints",
+      "source_pr": 3,
+      "source_commit": "dea3541ec7dca3435476a3dfed81f036880714e2",
+      "posted": "2026-12-11",
+      "posted_by": "panel",
+      "review_label": "posted",
+      "lean_label": "No Lean (empirical refutation)",
+      "doi": null,
+      "status": "current",
+      "status_reason": null
     }
   ]
 }
