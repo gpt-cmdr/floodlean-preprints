@@ -14,7 +14,7 @@ Release described: `v0.125.1`, commit `da77f2973e76eb2098656dddedf49474b3b09361`
 
 ## How to check it
 
-Test command, copied from .github/workflows/fast-hdf.yml at `v0.125.1`:
+Shortened test recipe from .github/workflows/fast-hdf.yml lines 102-146 at `v0.125.1` (https://github.com/gpt-cmdr/ras-commander/blob/v0.125.1/.github/workflows/fast-hdf.yml; CI uses Python 3.12 and checks for a compatible native wheel):
 
 ```
 python -m pip install --only-binary rasterio,scipy . pytest xarray geopandas shapely pyproj rasterio scipy && python -m pytest tests/test_hdf_plan_geometry_information.py tests/test_hdf_mesh_ghost_cells.py tests/test_fast_hdf.py tests/test_fast_hdf_pmtiles_columnar.py tests/test_hdf_result_view.py tests/test_hdf_results_mesh.py tests/test_hdf_mesh_cell_polygon_diagnostics.py tests/rust_engine_bridge/panic_guard_test.py tests/rust_engine_bridge/in_call_rewrite_test.py -q
@@ -22,17 +22,24 @@ python -m pip install --only-binary rasterio,scipy . pytest xarray geopandas sha
 
 No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own.
 
-The upstream CITATION.cff and paper/paper.md at v0.125.1 list an ORCID iD whose check digit is invalid. This submission uses the author's ORCID iD as the author supplied it; the upstream files should be corrected.
+The upstream CITATION.cff (https://github.com/gpt-cmdr/ras-commander/blob/v0.125.1/CITATION.cff) and paper/paper.md (https://github.com/gpt-cmdr/ras-commander/blob/v0.125.1/paper/paper.md) at v0.125.1 list an ORCID iD whose check digit is invalid. This submission uses the author's ORCID iD as the author supplied it; the upstream files should be corrected.
 
 ## How it was built
 
-Built with substantial LLM coding assistance under the author's direction. Of the 100 most recent commits on the default branch, many carry co-author trailers naming Claude Opus 5.5 and Claude Sonnet 5.5. The README describes the project as developed with large language models and names Claude Code and Codex as its production agent harnesses; the repository ships AGENTS.md, CLAUDE.md, .claude/, .codex/ and .agents/ instruction files. Changes are checked by the repository's continuous-integration tests and by the author before release. AI assistance is disclosed here as a fact about the work, not as a measure of its quality.
+Built with substantial LLM coding assistance under the author's direction. Of the 100 most recent commits on the default branch, many carry co-author trailers naming Claude Opus 5.5 and Claude Sonnet 5.5, alongside five Codex co-author trailers and commits from additional human contributors. The README describes the project as developed with large language models and names Claude Code and Codex as its production agent harnesses; the repository ships AGENTS.md, CLAUDE.md, .claude/, .codex/ and .agents/ instruction files. Changes are checked by the repository's continuous-integration tests and by the author before release. AI assistance is disclosed here as a fact about the work, not as a measure of its quality.
 
 ## Licence and third-party code
 
 Licence of the repository: MIT (from its LICENSE file at `v0.125.1`).
 
-No vendored third-party source was found at the top level of the repository. Dependencies are installed from PyPI under their own licences.
+Adapted third-party code documented inside the `v0.125.1` package (in `ras_commander/fim/THIRD_PARTY_NOTICES.md`, module headers under `ras_commander/hdf/`, and `README.md` Acknowledgments) includes:
+
+- RAS2FIM-2D Step 05 (adapted in `ras_commander/fim/{_aoi,_engine,_prepare,_products}.py`; Andy Carter, PE, Center for Water and the Environment, The University of Texas at Austin): BSD-3-Clause (https://github.com/gpt-cmdr/ras-commander/blob/v0.125.1/ras_commander/fim/THIRD_PARTY_NOTICES.md)
+- fema-ffrd/rashdf (incorporated and adapted across eight modules in `ras_commander/hdf/`): MIT (https://github.com/fema-ffrd/rashdf)
+- pyHMT2D (adapted HDF utilities, Xiaofeng Liu, Penn State, acknowledged in `README.md`): MIT (https://github.com/psu-efd/pyHMT2D)
+- pydsstools and rivia (Gyan Basyal / WEST Consultants, Inc., design and StoreAllMaps approach acknowledged in `README.md`): MIT (https://github.com/gyanz/pydsstools)
+
+Runtime library dependencies are installed from PyPI under their own licences.
 
 ## What This Does NOT Show
 

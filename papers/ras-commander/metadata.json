@@ -57,7 +57,8 @@
     ],
     "unsure": [
       "No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own.",
-      "The upstream CITATION.cff ORCID iD fails its check digit; the author-supplied ORCID iD is used here."
+      "The upstream CITATION.cff ORCID iD fails its check digit; the author-supplied ORCID iD is used here.",
+      "The repository commit history includes commits by additional human contributors and Codex co-author trailers; authorship follows the repository's package metadata."
     ],
     "read_by_author": null
   },
@@ -92,7 +93,28 @@
     "companion_proof_pack": null,
     "parity_benchmark": null,
     "experimental_or_regulatory_scope": "Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.",
-    "third_party": []
+    "third_party": [
+      {
+        "name": "RAS2FIM-2D Step 05 (adapted in ras_commander/fim/, Andy Carter, PE, The University of Texas at Austin)",
+        "license": "BSD-3-Clause",
+        "url": "https://github.com/gpt-cmdr/ras-commander/blob/v0.125.1/ras_commander/fim/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "name": "fema-ffrd/rashdf (incorporated and adapted in ras_commander/hdf/)",
+        "license": "MIT",
+        "url": "https://github.com/fema-ffrd/rashdf"
+      },
+      {
+        "name": "pyHMT2D (adapted HDF utilities, Xiaofeng Liu, Penn State)",
+        "license": "MIT",
+        "url": "https://github.com/psu-efd/pyHMT2D"
+      },
+      {
+        "name": "pydsstools and rivia (Gyan Basyal / WEST Consultants, Inc., acknowledged in README.md)",
+        "license": "MIT",
+        "url": "https://github.com/gyanz/pydsstools"
+      }
+    ]
   },
   "licenses": {
     "text": "CC-BY-4.0",
