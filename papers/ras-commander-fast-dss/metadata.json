@@ -3,7 +3,7 @@
   "slug": "ras-commander-fast-dss",
   "type": "software",
   "title": "ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer",
-  "abstract": "ras-commander-fast-dss reads and writes HEC-DSS version 6 and 7 files without Java, HEC Monolith or any HEC native library, and imports gridded data (GRIB2, NetCDF, GeoTIFF and others) into DSS grids. It is the DSS backend of ras-commander and hms-commander. This submission pins release v0.2.0.",
+  "abstract": "ras-commander-fast-dss reads and writes HEC-DSS version 6 and 7 files (with profile writes supported on DSS7 and explicit opt-in limits on DSS6) without Java, HEC Monolith or any HEC native library, and imports gridded data (GRIB2, NetCDF, GeoTIFF and others) into DSS grids. It serves as an optional native Rust DSS backend in ras-commander and hms-commander (whose default backend at v0.6.1 is Java). This submission pins release v0.2.0.",
   "plain_summary": "A Rust and Python library for HEC-DSS, the file format HEC-RAS and HEC-HMS use for time series and grids. It reimplements the format from the public HEC-DSS source and copies no HEC code.",
   "does_not_show": "That it reads or writes every DSS record exactly as HEC software does. Its README and NOTICE state that the project is not affiliated with, endorsed by or supported by HEC or USACE.",
   "credit": "named",
