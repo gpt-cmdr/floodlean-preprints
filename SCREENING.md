@@ -6,7 +6,7 @@ Version 1. These are the rules our AI reviewers apply. The reviewer prompt is [`
 
 ## What we check
 
-1. Is it about flood science or a closely related field? That covers hydraulics, hydrology, hydraulic structures, coastal and urban flooding, sediment, groundwater, terrain, and the numerical methods and software used for them.
+1. Is it about flood science or flood-science GIS? In scope: hydraulics, hydrology, hydraulic structures, coastal and urban flooding, sediment, groundwater, **flood-science GIS** (DEM hydro-conditioning, terrain routing and HAND, flood inundation mapping, gridded precipitation and meteorology rasters, EO/SAR flood-extent mapping, and hydraulic mesh and vector geometry), and the numerical methods and software used for them. Out of scope: general GIS unrelated to water, terrain-driven flow, or flood hazards.
 2. Does any main claim contradict or go beyond the evidence supplied? If there is no evidence, the page says so; that alone does not stop a post.
 3. Do the references exist and support the sentences that cite them?
 4. Does the writing claim more than the Lean or the data shows?
