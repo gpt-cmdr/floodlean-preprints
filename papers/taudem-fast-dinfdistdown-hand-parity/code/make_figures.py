@@ -71,8 +71,8 @@ def fig1(out):
         fc=ORANGE, ec=ORANGE, color="#ffffff", weight="bold", size=8)
     arrow(ax, 4.4, 2.03, 2.6, 1.63)
     arrow(ax, 6.0, 2.03, 7.9, 1.63)
-    box(ax, 4.15, 0.05, 2.3, 0.62, "compare.py: every cell,\nraw Float32 bits + nodata mask",
-        size=7.6)
+    box(ax, 3.7, 0.05, 3.2, 0.62, "compare.py: nodata mask of every cell,\nraw Float32 bits where both valid",
+        size=7.2)
     arrow(ax, 4.02, 0.95, 4.6, 0.68)
     arrow(ax, 6.58, 0.95, 5.95, 0.68)
     ax.text(5.3, 1.25, "216 of 216\nbit-identical", ha="center", va="center", fontsize=9.5,
