@@ -57,7 +57,7 @@
     ],
     "unsure": [
       "No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository's own.",
-      "Previously published v0.1.2 PyPI wheels predated PR #16's 15-file notice bundle; the updated wheel notice bundle is verified in CI at the pinned main commit and will ship in the next tagged release."
+      "Previously published v0.1.2 PyPI wheels predated PR #16's 15-file notice bundle. PR #16's release workflow (https://github.com/gpt-cmdr/TauDEM-fast/actions/runs/48922061211) built Windows and Linux release archives and skipped its PyPI wheel job; wheel notice bundling is reported verified on fixture wheels in PR #16 (tests/test_wheel_notices.py) and will ship in the next tagged release."
     ],
     "read_by_author": null
   },
@@ -102,9 +102,14 @@
         "url": "https://github.com/dtarb/TauDEM"
       },
       {
-        "name": "taudem-fast-terrio 0.10.1 and terrio-crs 0.3.1 (CLB Engineering Corporation fork of opengeos/terrio; Qiusheng Wu & Terrio contributors; compiled with default-features=false, features=[geotiff, parquet], excluding MPL-2.0 pointcloud)",
+        "name": "taudem-fast-terrio 0.10.1 (CLB Engineering Corporation fork of opengeos/terrio; Qiusheng Wu & Terrio contributors; compiled with default-features=false, features=[geotiff, parquet], excluding MPL-2.0 pointcloud)",
         "license": "MIT AND MPL-2.0 AND Apache-2.0",
         "url": "https://github.com/CLB-Engineering-Corporation/terrio"
+      },
+      {
+        "name": "terrio-crs 0.3.1 (Qiusheng Wu & Terrio contributors; always-enabled CRS dependency with EPSG/PROJ 9.9.0 attribution in THIRD_PARTY_NOTICES.md)",
+        "license": "MIT",
+        "url": "https://crates.io/crates/terrio-crs/0.3.1"
       },
       {
         "name": "Compiled Rust dependency notices (snap 1.1.2, lz4_flex 0.14.2, arrow/parquet 59.3.3, brotli 8.0.4, encoding_rs 0.8.44, jpeg-encoder 0.7.1, libm 0.2.16 exp2, and remaining MIT crates in THIRD_PARTY_NOTICES.md)",
