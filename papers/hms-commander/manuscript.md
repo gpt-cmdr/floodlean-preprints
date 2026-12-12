@@ -4,7 +4,7 @@ Author: William M. Katzenmeyer, P.E., C.F.M. (ORCID 0009-0009-3288-8204), CLB En
 
 ## What it does
 
-hms-commander automates HEC-HMS: simulation execution and results extraction, DSS operations for passing HEC-HMS hydrographs to HEC-RAS boundary conditions, Atlas 14, frequency-storm and SCS-type storm generation, and AORC and grid helpers. Its README carries a 'Beta Software - Engineering Oversight Required' notice and states that licensed engineers must verify all outputs. DSS support needs Java 8 or later.
+hms-commander automates HEC-HMS: simulation execution and results extraction, DSS operations for passing HEC-HMS hydrographs to HEC-RAS boundary conditions, Atlas 14, frequency-storm and SCS-type storm generation, and AORC and grid helpers. Its README carries a 'Beta Software - Engineering Oversight Required' notice and states that licensed engineers must verify all outputs. At `v0.6.1`, the default HEC Monolith DSS backend requires Java 8 or later and `pyjnius`; supported DSS operations can alternatively use the optional pure-Rust `ras-commander-fast-dss` backend without Java (see `docs/user_guide/dss_native_backend.md` at `v0.6.1`: https://github.com/gpt-cmdr/hms-commander/blob/v0.6.1/docs/user_guide/dss_native_backend.md).
 
 ## Where it is
 
@@ -14,7 +14,7 @@ Release described: `v0.6.1`, commit `77c65bdc554ae974d5e52826274f531ebe206098` (
 
 ## How to check it
 
-Test command, copied from .github/workflows/native-dss.yml at `v0.6.1`:
+General test recipe from .github/workflows/native-dss.yml at `v0.6.1` (https://github.com/gpt-cmdr/hms-commander/blob/v0.6.1/.github/workflows/native-dss.yml; the CI native-backend job additionally sets `HMS_COMMANDER_DSS_BACKEND=native` and `HMS_COMMANDER_TEST_OFFLINE=1` and checks JUnit pass thresholds):
 
 ```
 python -m pip install -e ".[dss,gis,aorc]" pytest matplotlib && python -m pytest tests -p no:cacheprovider -q -rs

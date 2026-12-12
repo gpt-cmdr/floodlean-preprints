@@ -3,7 +3,7 @@
   "slug": "hms-commander",
   "type": "software",
   "title": "HMS Commander: an open-source Python library for HEC-HMS automation",
-  "abstract": "hms-commander is an MIT-licensed Python library for automating HEC-HMS: running simulations, extracting results, generating design storms and moving hydrographs to HEC-RAS through DSS files. This submission pins release v0.6.1.",
+  "abstract": "hms-commander is an MIT-licensed Python library for automating HEC-HMS: running simulations, extracting results, generating design storms and moving hydrographs to HEC-RAS through DSS files (using the default Java/HEC Monolith backend or the optional pure-Rust ras-commander-fast-dss backend). This submission pins release v0.6.1.",
   "plain_summary": "A Python toolkit that scripts HEC-HMS hydrology models and links their output to HEC-RAS. Its own README labels it beta software that needs engineering oversight.",
   "does_not_show": "That the library has been tested on production watersheds. Its README states that many workflows have only been tested with HEC-HMS example projects.",
   "credit": "named",
