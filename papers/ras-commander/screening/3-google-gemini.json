@@ -1,0 +1,61 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "822dd86e48fa312c819c42a3c5637e5d5ade6397",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Public repository https://github.com/gpt-cmdr/ras-commander exists and pinned main commit 824b5c159e001bddd22095307132a54fbf768682 follows tagged release v0.125.1 (da77f2973e76eb2098656dddedf49474b3b09361), adding root THIRD_PARTY_NOTICES.md, sdist/wheel license bundling (PR #1031), and corrected CITATION.cff metadata (PR #1026).",
+      "evidence": "papers/ras-commander/manuscript.md:11-13",
+      "supported": "yes"
+    },
+    {
+      "claim": "RAS Commander automates HEC-RAS 6.x project and plan management, execution, geometry and HDF results extraction, reading HDF through ras-commander-fast-hdf when installed and falling back to h5py.",
+      "evidence": "papers/ras-commander/manuscript.md:7",
+      "supported": "yes"
+    },
+    {
+      "claim": "Author William M. Katzenmeyer, P.E., C.F.M. is identified with valid-checksum ORCID iD 0009-0009-3288-8204, matching upstream CITATION.cff and THIRD_PARTY_NOTICES.md at 824b5c159e001bddd22095307132a54fbf768682.",
+      "evidence": "papers/ras-commander/manuscript.md:3",
+      "supported": "yes"
+    },
+    {
+      "claim": "The shortened test recipe from .github/workflows/fast-hdf.yml (Python 3.12, gated on compatible native wheel availability) and the notice/citation regression test command reference eleven test files that all exist at 824b5c159e001bddd22095307132a54fbf768682, and no test, benchmark, or parity check is claimed to have been re-run.",
+      "evidence": "papers/ras-commander/manuscript.md:17-29",
+      "supported": "yes"
+    },
+    {
+      "claim": "Built with substantial LLM coding assistance (Claude Opus 5.5, Claude Sonnet 5.5, and Codex co-author trailers alongside human contributors) and ships AGENTS.md, CLAUDE.md, .claude/, .codex/, and .agents/.",
+      "evidence": "papers/ras-commander/manuscript.md:33",
+      "supported": "yes"
+    },
+    {
+      "claim": "Repository LICENSE is MIT, and root THIRD_PARTY_NOTICES.md is packaged in both sdist (MANIFEST.in) and wheel (setup.py license_files, setuptools>=77), reproducing notices and permissions for RAS2FIM-2D Step 05 (BSD-3-Clause), fema-ffrd/rashdf (MIT), pyHMT2D (MIT), pydsstools (MIT), rivia (Apache-2.0 + verbatim NOTICE, explicit author permission), dssrip2 (MIT LICENSE.md), and FunkShuns (unByte adapted as RasUtils.decode_byte_strings with explicit author permission).",
+      "evidence": "papers/ras-commander/manuscript.md:37-47",
+      "supported": "yes"
+    },
+    {
+      "claim": "Experimental open-source research software that does not validate engineering models or results, has no FEMA, USACE, or agency review or endorsement, and carries no P.E. seal.",
+      "evidence": "papers/ras-commander/manuscript.md:53-55",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "self-check-consistency",
+      "file": "papers/ras-commander/metadata.json",
+      "line": 60,
+      "problem": "self_check.unsure retains a pre-PR #1026 note stating that the upstream CITATION.cff ORCID iD fails its check digit (and self_check.checked lines 53-54 still refer to 'the pinned tag'), whereas at pinned main commit 824b5c159e001bddd22095307132a54fbf768682 upstream CITATION.cff already records the corrected valid-checksum ORCID iD.",
+      "fix": "Optionally remove or update the stale self_check.unsure note in metadata.json to reflect that CITATION.cff was corrected in PR #1026 at the pinned main commit."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "That HEC-RAS models or outputs automated through ras-commander are valid for any engineering or regulatory decision, or that the test suite passes on a clean machine (no tests were executed during this screening).",
+  "not_checked": [
+    "No code, installation, wheel build, or pytest command in gpt-cmdr/ras-commander was executed (read-only inspection only).",
+    "Upstream README speed and h5py-parity statements for ras-commander-fast-hdf were not re-run.",
+    "External PyPI runtime dependencies were not audited beyond public repository license and URL verification."
+  ]
+}
