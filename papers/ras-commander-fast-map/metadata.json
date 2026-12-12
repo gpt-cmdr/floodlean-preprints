@@ -5,7 +5,7 @@
   "title": "ras-commander-fast-map: native Rust 2D flood inundation mapping from computed HEC-RAS results",
   "abstract": "ras-commander-fast-map is a Rust crate and Python wheel that rasterizes computed HEC-RAS 2D results into depth and water-surface-elevation maps on horizontal and sloping surfaces. It maps results; it does not run the HEC-RAS hydraulic solver. This submission pins release v0.25.0.",
   "plain_summary": "A fast map-maker for HEC-RAS 2D models: it turns the solver's cell results into flood depth rasters. Its repository documents timing and bit-for-bit comparisons with HEC-RAS RASMapper on stated fixtures; those were not re-run for this submission.",
-  "does_not_show": "That its maps match RASMapper for every model. The repository reports parity only for the fixtures and versions it names, and it rejects models with 1D river or cross-section geometry.",
+  "does_not_show": "That its maps match RASMapper for every model. The repository reports parity only for the fixtures and versions it names; ordinary qualified 2D mapping rejects models with 1D river or cross-section geometry, and separate opt-in 1D and coupled diagnostic routes (allow_unqualified=True) are explicitly marked unqualified.",
   "credit": "named",
   "credit_name": null,
   "authors": [
@@ -94,7 +94,7 @@
       {
         "name": "RAS2FIM-2D Step05 workflow and sample-preparation method (The University of Texas at Austin)",
         "license": "BSD-3-Clause",
-        "url": null
+        "url": "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/THIRD_PARTY_NOTICES.md"
       },
       {
         "name": "SciPy LinearNDInterpolator and Delaunay transform/walk logic",
@@ -102,9 +102,14 @@
         "url": "https://github.com/scipy/scipy"
       },
       {
-        "name": "terrio 0.10.0",
+        "name": "terrio 0.10.0 (CLB Engineering fork at 47580aa1255e86529fa234ac5d890d1ce8dc0f25 of opengeos/terrio; geotiff-only feature-scoped MIT use; manifest declares MIT AND MPL-2.0 AND Apache-2.0 for uncompiled features)",
         "license": "MIT",
-        "url": "https://github.com/opengeos/terrio"
+        "url": "https://github.com/CLB-Engineering-Corporation/terrio"
+      },
+      {
+        "name": "GDAL v3.13.3 scanline rasterizer adaptation via terrio::ops::rasterize (Frank Warmerdam, Even Rouault, Qiusheng Wu & Terrio contributors)",
+        "license": "MIT",
+        "url": "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/THIRD_PARTY_NOTICES.md"
       },
       {
         "name": "wbvector 0.1.6 and wbraster 0.2.1",
@@ -117,9 +122,9 @@
         "url": "https://github.com/larsbrubaker/clipper2-rust"
       },
       {
-        "name": "solidmesh-clipper 0.2.0 classic core (adapted)",
-        "license": "BSD-2-Clause AND BSL-1.0",
-        "url": "https://github.com/larsbrubaker/solidmesh"
+        "name": "solidmesh-clipper 0.2.0 classic core + Angus Johnson Clipper 6.2.1 rev 482 + Microsoft reference-source sort adaptations",
+        "license": "BSD-2-Clause AND BSL-1.0 AND MIT",
+        "url": "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/THIRD_PARTY_NOTICES.md"
       }
     ]
   },
